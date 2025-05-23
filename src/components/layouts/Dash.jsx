@@ -7,7 +7,7 @@ import "../../assets/css/dash.css";
 import serdecoIcon from "../../assets/img/logoserdeco.png";
 import expandImg from "./../../assets/img/circle-chevron-left-solid.png";
 import collapseImg from "./../../assets/img/circle-chevron-right-solid.png";
-import { faHouse } from "@fortawesome/free-solid-svg-icons";
+import { faHouse, faIdCardClip } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 function Dash({ children }) {
   return (
@@ -102,16 +102,37 @@ function Sidebar({ children }) {
             <ul className="nav nav-pills flex-column mt-5 ">
               <li className="nav-item">
                 <NavLink
-                  to="/home"
+                  to="/"
                   className={({ isActive }) =>
-                    `nav-link text-white text-decoration-none ${
-                      isActive ? "active  bg-danger" : ""
+                    `nav-link  text-decoration-none ${
+                      isActive
+                        ? "active  bg-warning text-success"
+                        : "text-white"
                     }`
                   }
                 >
                   <FontAwesomeIcon icon={faHouse} className="fs-5" />
                   {!isCollapsed && (
                     <span className="fs-5 d-none ms-3 d-sm-inline">Home</span>
+                  )}
+                </NavLink>
+              </li>
+              <li className="nav-item">
+                <NavLink
+                  to="/Comercial"
+                  className={({ isActive }) =>
+                    `nav-link  text-decoration-none ${
+                      isActive
+                        ? "active  bg-warning text-success"
+                        : "text-white"
+                    }`
+                  }
+                >
+                  <FontAwesomeIcon icon={faIdCardClip} className="fs-5" />
+                  {!isCollapsed && (
+                    <span className="fs-5 d-none ms-3 d-sm-inline">
+                      Comercial
+                    </span>
                   )}
                 </NavLink>
               </li>
