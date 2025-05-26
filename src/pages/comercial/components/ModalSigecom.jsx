@@ -1,4 +1,34 @@
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
+import FormSigecom from "./FormSigecom";
+import { sigecomSchema } from "../../../validations/sigecomSchema";
+
 export default function ModalSigecom({ ref }) {
+  const {
+    register,
+    handleSubmit,
+    setValue,
+    control,
+    reset,
+    formState: { errors, dirtyFields },
+  } = useForm({
+    mode: "onChange",
+    defaultValues: {
+      tipoCedula: "V",
+      cedula: "",
+      cuentaContrato: "",
+      Estado: "",
+      municipio: "",
+      parroquia: "",
+    },
+    resolver: zodResolver(sigecomSchema),
+  });
+
+  const onSubmit = async (data) => {
+    console.log("Form data submitted:", data);
+    reset();
+  };
+
   return (
     <div
       className="modal fade"
@@ -27,7 +57,17 @@ export default function ModalSigecom({ ref }) {
               aria-label="Close"
             ></button>
           </div>
-          <div className="modal-body"></div>
+          <div className="modal-body">
+            <form id="form-report-sigecom" onSubmit={handleSubmit(onSubmit)}>
+              <FormSigecom
+                register={register}
+                control={control}
+                setValue={setValue}
+                dirtyFields={dirtyFields}
+                errors={errors}
+              />
+            </form>
+          </div>
           <div className="modal-footer">
             <button
               type="button"
