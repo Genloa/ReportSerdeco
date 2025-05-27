@@ -7,43 +7,95 @@ function FormSigecom({ register, control, dirtyFields, setValue, errors }) {
   const [estados, setEstados] = useState([]);
   const [municipios, setMunicipios] = useState([]);
   const [parroquias, setParroquias] = useState([]);
+  const [selectedEstado, setSelectedEstado] = useState(null);
+  const [selectedMunicipio, setSelectedMunicipio] = useState(null);
 
   const fetchEstado = async () => {
     try {
       const response = await fetch("http://localhost:3001/api/estados");
       const fetchedEstados = await response.json();
-      setEstados(fetchedEstados);
-      console.log("Estados fetched:", fetchedEstados);
+      const uniqueEstados = [];
+      const seen = new Set();
+      fetchedEstados.forEach((estado) => {
+        if (!seen.has(estado.estadoCC)) {
+          seen.add(estado.estadoCC);
+          uniqueEstados.push(estado);
+        }
+      });
+      setEstados(uniqueEstados);
     } catch (error) {
-      console.error("Error fetching entes:", error);
+      console.error("Error fetching estados:", error);
+    }
+  };
+
+  const fetchMunicipios = async () => {
+    try {
+      const response = await fetch("http://localhost:3001/api/estados");
+      const fetched = await response.json();
+      // Guardar todos los municipios, no filtrados aún
+      setMunicipios(fetched);
+    } catch (error) {
+      console.error("Error fetching municipios:", error);
+    }
+  };
+
+  const fetchParroquias = async () => {
+    try {
+      const response = await fetch("http://localhost:3001/api/estados");
+      const fetched = await response.json();
+      setParroquias(fetched);
+    } catch (error) {
+      console.error("Error fetching parroquias:", error);
     }
   };
 
   useEffect(() => {
     fetchEstado();
+    fetchMunicipios();
+    fetchParroquias();
   }, []);
 
   // Opciones para cada select
   const estadoOptions = estados.map((estado) => ({
-    value: estado.id,
-    label: estado.nombre,
+    value: estado.estadoCC,
+    label: estado.estadoCC,
   }));
 
-  const municipioOptions = municipios.map((mun) => ({
-    value: mun.id,
-    label: mun.nombre,
-  }));
+  // Filtrar municipios según el estado seleccionado
+  const municipioOptions = municipios
+    .filter((mun) => !selectedEstado || mun.estadoCC === selectedEstado)
+    .reduce((acc, mun) => {
+      if (!acc.some((item) => item.municipioCC === mun.municipioCC)) {
+        acc.push(mun);
+      }
+      return acc;
+    }, [])
+    .map((mun) => ({
+      value: mun.municipioCC,
+      label: mun.municipioCC,
+    }));
 
-  const parroquiaOptions = parroquias.map((parr) => ({
-    value: parr.id,
-    label: parr.nombre,
-  }));
+  // Filtrar parroquias según el municipio seleccionado
+  const parroquiaOptions = parroquias
+    .filter((parr) => !selectedMunicipio || parr.municipioCC === selectedMunicipio)
+    .reduce((acc, parr) => {
+      if (!acc.some((item) => item.parroquiaCC === parr.parroquiaCC)) {
+        acc.push(parr);
+      }
+      return acc;
+    }, [])
+    .map((parr) => ({
+      value: parr.parroquiaCC,
+      label: parr.parroquiaCC,
+    }));
+
   const getInputClassName = (fieldName) => {
     if (!dirtyFields[fieldName]) {
       return "form-control";
     }
     return `form-control ${errors[fieldName] ? "is-invalid" : "is-valid"}`;
   };
+
   return (
     <div className="row g-3">
       <div className="col-6">
@@ -85,7 +137,7 @@ function FormSigecom({ register, control, dirtyFields, setValue, errors }) {
       <div className="col-4">
         <Controller
           control={control}
-          name="estadoId"
+          name="estadoCC"
           render={({ field }) => (
             <div>
               <Select
@@ -97,16 +149,17 @@ function FormSigecom({ register, control, dirtyFields, setValue, errors }) {
                   (option) => option.value === field.value
                 )}
                 onChange={(selectedOption) => {
-                  field.onChange(selectedOption);
-                  setValue(
-                    "estadoId",
-                    selectedOption ? selectedOption.value : null
-                  );
+                  field.onChange(selectedOption ? selectedOption.value : null);
+                  setSelectedEstado(selectedOption ? selectedOption.value : null);
+                  setValue("estadoCC", selectedOption ? selectedOption.value : null);
+                  setValue("municipioCC", null); // Limpiar municipio al cambiar estado
+                  setSelectedMunicipio(null);    // Limpiar municipio seleccionado
+                  setValue("parroquiaId", null); // Limpiar parroquia al cambiar estado
                 }}
               />
-              {errors.estadoId && (
+              {errors.estadoCC && (
                 <div className="invalid-feedback d-block">
-                  {errors.estadoId.message}
+                  {errors.estadoCC.message}
                 </div>
               )}
             </div>
@@ -118,7 +171,7 @@ function FormSigecom({ register, control, dirtyFields, setValue, errors }) {
       <div className="col-4">
         <Controller
           control={control}
-          name="municipioId"
+          name="municipioCC"
           render={({ field }) => (
             <div>
               <Select
@@ -130,16 +183,16 @@ function FormSigecom({ register, control, dirtyFields, setValue, errors }) {
                   (option) => option.value === field.value
                 )}
                 onChange={(selectedOption) => {
-                  field.onChange(selectedOption);
-                  setValue(
-                    "municipioId",
-                    selectedOption ? selectedOption.value : null
-                  );
+                  field.onChange(selectedOption ? selectedOption.value : null);
+                  setValue("municipioCC", selectedOption ? selectedOption.value : null);
+                  setSelectedMunicipio(selectedOption ? selectedOption.value : null);
+                  setValue("parroquiaId", null); // Limpiar parroquia al cambiar municipio
                 }}
+                isDisabled={!selectedEstado}
               />
-              {errors.municipioId && (
+              {errors.municipioCC && (
                 <div className="invalid-feedback d-block">
-                  {errors.municipioId.message}
+                  {errors.municipioCC.message}
                 </div>
               )}
             </div>
@@ -163,12 +216,10 @@ function FormSigecom({ register, control, dirtyFields, setValue, errors }) {
                   (option) => option.value === field.value
                 )}
                 onChange={(selectedOption) => {
-                  field.onChange(selectedOption);
-                  setValue(
-                    "parroquiaId",
-                    selectedOption ? selectedOption.value : null
-                  );
+                  field.onChange(selectedOption ? selectedOption.value : null);
+                  setValue("parroquiaId", selectedOption ? selectedOption.value : null);
                 }}
+                isDisabled={!selectedMunicipio}
               />
               {errors.parroquiaId && (
                 <div className="invalid-feedback d-block">
