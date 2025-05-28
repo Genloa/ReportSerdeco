@@ -1,9 +1,13 @@
+import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import FormSigecom from "./FormSigecom";
 import { sigecomSchema } from "../../../validations/sigecomSchema";
 
 export default function ModalSigecom({ ref }) {
+  const [selectedEstado, setSelectedEstado] = useState(null);
+  const [selectedMunicipio, setSelectedMunicipio] = useState(null);
+
   const {
     register,
     handleSubmit,
@@ -14,19 +18,35 @@ export default function ModalSigecom({ ref }) {
   } = useForm({
     mode: "onChange",
     defaultValues: {
-      tipoCedula: "V",
       cedula: "",
       cuentaContrato: "",
-      Estado: "",
-      municipio: "",
-      parroquia: "",
+      estadoCC: "",
+      municipioCC: "",
+      parroquiaCC: "",
     },
     resolver: zodResolver(sigecomSchema),
   });
 
   const onSubmit = async (data) => {
-    console.log("Form data submitted:", data);
+    try {
+      const response = await fetch("http://localhost:3001/api/getSigecom", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(data), // aquí mandas todo el formulario
+      });
+      const result = await response.json();
+      console.log("Respuesta del backend:", result);
+    } catch (error) {
+      console.error("Error enviando datos:", error);
+    }
     reset();
+    setSelectedEstado(null);
+    setSelectedMunicipio(null);
+    setValue("estadoCC", null);
+    setValue("municipioCC", null);
+    setValue("parroquiaCC", null);
   };
 
   return (
@@ -65,6 +85,10 @@ export default function ModalSigecom({ ref }) {
                 setValue={setValue}
                 dirtyFields={dirtyFields}
                 errors={errors}
+                selectedEstado={selectedEstado}
+                setSelectedEstado={setSelectedEstado}
+                selectedMunicipio={selectedMunicipio}
+                setSelectedMunicipio={setSelectedMunicipio}
               />
             </form>
           </div>
@@ -79,7 +103,7 @@ export default function ModalSigecom({ ref }) {
             <button
               type="submit"
               className="btn btn-primary"
-              form="form-create-paciente"
+              form="form-report-sigecom"
             >
               Guardar
             </button>

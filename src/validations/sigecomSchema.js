@@ -2,22 +2,23 @@ import { z } from "zod";
 
 export const sigecomSchema = z
   .object({
-    nombres: z.string().optional().nullable(),
-    cuentaContrato: z.string().optional().nullable(),
-    cedula: z.string().optional().nullable(),
-    estado: z.number().optional().nullable(),
-    municipio: z.number().optional().nullable(),
-    parroquia: z.number().optional().nullable(),
+    nombres: z.string().optional(),
+    cuentaContrato: z.string().optional(),
+    cedula: z.string().optional(),
+    estadoCC: z.string().optional().nullable(),
+    municipioCC: z.string().optional().nullable(),
+    parroquiaCC: z.string().optional().nullable(),
   })
   .refine(
     (data) =>
       !!data.nombres ||
       !!data.cuentaContrato ||
-      !!data.tipoCedula ||
-      !!data.cedula,
+      !!data.cedula ||
+      !!data.estadoCC ||
+      !!data.municipioCC ||
+      !!data.parroquiaCC,
     {
-      message:
-        "Debes llenar al menos uno de los campos principales para generar el reporte.",
-      path: ["estado"], // Puedes cambiar el path según el campo que prefieras mostrar el error
+      message: "Debes llenar al menos un campo para generar el reporte.",
+      path: ["estadoCC"],
     }
   );

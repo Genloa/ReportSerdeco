@@ -50,7 +50,6 @@ model deudaTotal {
   fechaBaja        String?
 }
 
-/// The underlying table does not contain a valid unique identifier and can therefore currently not be handled by Prisma Client.
 model sigecom {
   estadoUser      String? @db.Char(120)
   municipioUser   String? @db.Char(120)

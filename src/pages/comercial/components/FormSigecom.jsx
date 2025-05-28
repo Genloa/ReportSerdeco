@@ -3,12 +3,20 @@ import { useEffect, useState } from "react";
 import { Controller } from "react-hook-form";
 import Select from "react-select";
 
-function FormSigecom({ register, control, dirtyFields, setValue, errors }) {
+function FormSigecom({
+  register,
+  control,
+  dirtyFields,
+  setValue,
+  errors,
+  selectedEstado,
+  setSelectedEstado,
+  selectedMunicipio,
+  setSelectedMunicipio,
+}) {
   const [estados, setEstados] = useState([]);
   const [municipios, setMunicipios] = useState([]);
   const [parroquias, setParroquias] = useState([]);
-  const [selectedEstado, setSelectedEstado] = useState(null);
-  const [selectedMunicipio, setSelectedMunicipio] = useState(null);
 
   const fetchEstado = async () => {
     try {
@@ -77,7 +85,9 @@ function FormSigecom({ register, control, dirtyFields, setValue, errors }) {
 
   // Filtrar parroquias según el municipio seleccionado
   const parroquiaOptions = parroquias
-    .filter((parr) => !selectedMunicipio || parr.municipioCC === selectedMunicipio)
+    .filter(
+      (parr) => !selectedMunicipio || parr.municipioCC === selectedMunicipio
+    )
     .reduce((acc, parr) => {
       if (!acc.some((item) => item.parroquiaCC === parr.parroquiaCC)) {
         acc.push(parr);
@@ -150,11 +160,16 @@ function FormSigecom({ register, control, dirtyFields, setValue, errors }) {
                 )}
                 onChange={(selectedOption) => {
                   field.onChange(selectedOption ? selectedOption.value : null);
-                  setSelectedEstado(selectedOption ? selectedOption.value : null);
-                  setValue("estadoCC", selectedOption ? selectedOption.value : null);
-                  setValue("municipioCC", null); // Limpiar municipio al cambiar estado
-                  setSelectedMunicipio(null);    // Limpiar municipio seleccionado
-                  setValue("parroquiaId", null); // Limpiar parroquia al cambiar estado
+                  setSelectedEstado(
+                    selectedOption ? selectedOption.value : null
+                  );
+                  setValue(
+                    "estadoCC",
+                    selectedOption ? selectedOption.value : null
+                  );
+                  setValue("municipioCC", null);
+                  setSelectedMunicipio(null);
+                  setValue("parroquiaCC", null);
                 }}
               />
               {errors.estadoCC && (
@@ -184,9 +199,14 @@ function FormSigecom({ register, control, dirtyFields, setValue, errors }) {
                 )}
                 onChange={(selectedOption) => {
                   field.onChange(selectedOption ? selectedOption.value : null);
-                  setValue("municipioCC", selectedOption ? selectedOption.value : null);
-                  setSelectedMunicipio(selectedOption ? selectedOption.value : null);
-                  setValue("parroquiaId", null); // Limpiar parroquia al cambiar municipio
+                  setValue(
+                    "municipioCC",
+                    selectedOption ? selectedOption.value : null
+                  );
+                  setSelectedMunicipio(
+                    selectedOption ? selectedOption.value : null
+                  );
+                  setValue("parroquiaCC", null);
                 }}
                 isDisabled={!selectedEstado}
               />
@@ -204,7 +224,7 @@ function FormSigecom({ register, control, dirtyFields, setValue, errors }) {
       <div className="col-4">
         <Controller
           control={control}
-          name="parroquiaId"
+          name="parroquiaCC"
           render={({ field }) => (
             <div>
               <Select
@@ -217,13 +237,16 @@ function FormSigecom({ register, control, dirtyFields, setValue, errors }) {
                 )}
                 onChange={(selectedOption) => {
                   field.onChange(selectedOption ? selectedOption.value : null);
-                  setValue("parroquiaId", selectedOption ? selectedOption.value : null);
+                  setValue(
+                    "parroquiaCC",
+                    selectedOption ? selectedOption.value : null
+                  );
                 }}
                 isDisabled={!selectedMunicipio}
               />
-              {errors.parroquiaId && (
+              {errors.parroquiaCC && (
                 <div className="invalid-feedback d-block">
-                  {errors.parroquiaId.message}
+                  {errors.parroquiaCC.message}
                 </div>
               )}
             </div>
@@ -240,6 +263,10 @@ FormSigecom.propTypes = {
   setValue: PropTypes.func,
   dirtyFields: PropTypes.object,
   errors: PropTypes.object,
+  selectedEstado: PropTypes.string,
+  setSelectedEstado: PropTypes.string,
+  selectedMunicipio: PropTypes.string,
+  setSelectedMunicipio: PropTypes.string,
 };
 
 export default FormSigecom;

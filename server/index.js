@@ -8,6 +8,7 @@ import express from "express";
 
 // Importa las rutas de los usuarios desde el archivo 'users.routes.js'.
 import estados from "./routes/estados.routes.js";
+import getSigecom from "./routes/getSigecom.routes.js";
 // Crea una nueva aplicación Express.
 const app = express();
 
@@ -21,8 +22,8 @@ app.use(express.json());
 
 // Usa las rutas de los usuarios para cualquier ruta que comienza con '/api'.
 app.use("/api", estados);
-// Hace que la aplicación escuche en el puerto 3000.
+app.use("/api", getSigecom);
+
 app.listen(3001);
 
-// Imprime un mensaje en la consola que indica que el servidor está funcionando en el puerto 3000.
 console.log("server on port", 3001);
