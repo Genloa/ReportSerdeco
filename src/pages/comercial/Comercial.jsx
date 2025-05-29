@@ -1,14 +1,44 @@
-import { useRef } from "react";
+import { useEffect, useState } from "react";
 import Dash from "../../components/layouts/Dash";
 import Card from "./components/Card";
 import ModalSigecom from "./components/ModalSigecom";
+import { Toast } from "bootstrap/dist/js/bootstrap.bundle.min";
 
 export default function Comercial() {
-  const modalSigecomRef = useRef(null);
+  const [showModalSigecom, setShowModalSigecom] = useState(false);
+  const [toastMessage, setToastMessage] = useState("");
+  const [showToast, setShowToast] = useState(false);
+
+  const handleCloseModal = () => {
+    setShowModalSigecom(false);
+  };
+
+  const handleShowToast = (message) => {
+    setToastMessage(message);
+    setShowToast(true);
+  };
+
+  useEffect(() => {
+    if (showToast) {
+      const toastEl = document.getElementById("liveToastSIGECOM");
+      if (toastEl) {
+        const toast = new Toast(toastEl);
+        toast.show();
+        const timeout = setTimeout(() => {
+          setShowToast(false);
+        }, 3000);
+        return () => clearTimeout(timeout);
+      }
+    }
+  }, [showToast]);
 
   return (
     <Dash>
-      <ModalSigecom ref={modalSigecomRef} />
+      <ModalSigecom
+        show={showModalSigecom}
+        handleClose={handleCloseModal}
+        handleShowToast={handleShowToast}
+      />
       <div className="d-flex justify-content-between align-items-center">
         <h5 className="card-title fs-3">Comercial</h5>
       </div>
@@ -24,7 +54,27 @@ export default function Comercial() {
           <label htmlFor="floatingInput">Buscar Reporte</label>
         </div>
         <div className="row row-cols-1 row-cols-md-3 g-4">
-          <Card modalS={modalSigecomRef} />
+          <Card modalS={() => setShowModalSigecom(true)} />
+        </div>
+      </div>
+      <div className="toast-container position-fixed bottom-0 end-0 p-3">
+        <div
+          id="liveToastSIGECOM"
+          className="toast"
+          role="alert"
+          aria-live="assertive"
+          aria-atomic="true"
+        >
+          <div className="toast-header">
+            <strong className="me-auto">Notificación</strong>
+            <button
+              type="button"
+              className="btn-close"
+              data-bs-dismiss="toast"
+              aria-label="Close"
+            ></button>
+          </div>
+          <div className="toast-body">{toastMessage}</div>
         </div>
       </div>
     </Dash>

@@ -7,12 +7,6 @@ import { Modal } from "bootstrap/dist/js/bootstrap.bundle.min";
 import PropTypes from "prop-types";
 
 export default function Card({ modalS }) {
-  const openModal = () => {
-    if (modalS.current) {
-      new Modal(modalS.current).show();
-    }
-  };
-
   return (
     <>
       <div className="card border-white text-center shadow p-3 mb-5 bg-body-tertiary rounded">
@@ -23,11 +17,7 @@ export default function Card({ modalS }) {
           <h5 className="card-title">SIGECOM</h5>
 
           <div className="btn-group btn-group-sm mt-2" role="group">
-            <button
-              type="button"
-              className="btn btn-primary"
-              onClick={openModal}
-            >
+            <button type="button" className="btn btn-primary" onClick={modalS}>
               <FontAwesomeIcon icon={faRightToBracket} className="fs-5" />
             </button>
           </div>

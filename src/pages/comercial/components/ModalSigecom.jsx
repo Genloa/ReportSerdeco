@@ -1,115 +1,74 @@
-import { useState } from "react";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
 import FormSigecom from "./FormSigecom";
-import { sigecomSchema } from "../../../validations/sigecomSchema";
 
-export default function ModalSigecom({ ref }) {
-  const [selectedEstado, setSelectedEstado] = useState(null);
-  const [selectedMunicipio, setSelectedMunicipio] = useState(null);
+export default function ModalSigecom({ show, handleClose, handleShowToast }) {
+  const defaultValues = {
+    documento: "",
+    cuentaContrato: "",
+    estadoCC: null,
+    municipioCC: null,
+    parroquiaCC: null,
+  };
 
-  const {
-    register,
-    handleSubmit,
-    setValue,
-    control,
-    reset,
-    formState: { errors, dirtyFields },
-  } = useForm({
-    mode: "onChange",
-    defaultValues: {
-      cedula: "",
-      cuentaContrato: "",
-      estadoCC: "",
-      municipioCC: "",
-      parroquiaCC: "",
-    },
-    resolver: zodResolver(sigecomSchema),
-  });
-
-  const onSubmit = async (data) => {
+  const onSubmit = async (data, resetForm) => {
     try {
       const response = await fetch("http://localhost:3001/api/getSigecom", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify(data), // aquí mandas todo el formulario
+        body: JSON.stringify(data),
       });
       const result = await response.json();
-      console.log("Respuesta del backend:", result);
+      console.log("Datos enviados:", result);
+      handleShowToast("Consulta realizada correctamente");
+      handleClose();
+      resetForm(defaultValues);
     } catch (error) {
       console.error("Error enviando datos:", error);
+      handleShowToast("Error al consultar");
     }
-    reset();
-    setSelectedEstado(null);
-    setSelectedMunicipio(null);
-    setValue("estadoCC", null);
-    setValue("municipioCC", null);
-    setValue("parroquiaCC", null);
   };
 
   return (
-    <div
-      className="modal fade"
-      ref={ref}
-      id="modalSigecom"
-      tabIndex="-1"
-      data-bs-backdrop="static"
-      data-bs-keyboard="false"
-      role="dialog"
-      aria-labelledby="modalTitleId"
-      aria-hidden="true"
-    >
+    <>
       <div
-        className="modal-dialog modal-dialog-centered modal-xl "
-        role="document"
+        className={`modal fade ${show ? "show d-block" : "d-none"}`}
+        id="modalSigecom"
+        tabIndex="-1"
+        data-bs-backdrop="static"
+        data-bs-keyboard="false"
+        role="dialog"
+        aria-labelledby="modalTitleId"
+        aria-hidden={!show ? "true" : "false"} // <-- Cambia aquí
       >
-        <div className="modal-content">
-          <div className="modal-header">
-            <h5 className="modal-title" id="modalTitleId">
-              Reporte SIGECOM
-            </h5>
-            <button
-              type="button"
-              className="btn-close"
-              data-bs-dismiss="modal"
-              aria-label="Close"
-            ></button>
-          </div>
-          <div className="modal-body">
-            <form id="form-report-sigecom" onSubmit={handleSubmit(onSubmit)}>
+        <div
+          className="modal-dialog modal-dialog-centered modal-xl "
+          role="document"
+        >
+          <div className="modal-content">
+            <div className="modal-header">
+              <h5 className="modal-title" id="modalTitleId">
+                Reporte SIGECOM
+              </h5>
+              <button
+                type="button"
+                className="btn-close"
+                data-bs-dismiss="modal"
+                aria-label="Close"
+                onClick={handleClose}
+              ></button>
+            </div>
+            <div className="modal-body">
               <FormSigecom
-                register={register}
-                control={control}
-                setValue={setValue}
-                dirtyFields={dirtyFields}
-                errors={errors}
-                selectedEstado={selectedEstado}
-                setSelectedEstado={setSelectedEstado}
-                selectedMunicipio={selectedMunicipio}
-                setSelectedMunicipio={setSelectedMunicipio}
+                onSubmit={onSubmit}
+                defaultValues={defaultValues}
+                handleClose={handleClose}
               />
-            </form>
-          </div>
-          <div className="modal-footer">
-            <button
-              type="button"
-              className="btn btn-secondary"
-              data-bs-dismiss="modal"
-            >
-              Cancelar
-            </button>
-            <button
-              type="submit"
-              className="btn btn-primary"
-              form="form-report-sigecom"
-            >
-              Guardar
-            </button>
+            </div>
           </div>
         </div>
       </div>
-    </div>
+      {show && <div className="modal-backdrop fade show"></div>}
+    </>
   );
 }

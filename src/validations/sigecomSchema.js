@@ -4,7 +4,7 @@ export const sigecomSchema = z
   .object({
     nombres: z.string().optional(),
     cuentaContrato: z.string().optional(),
-    cedula: z.string().optional(),
+    documento: z.string().optional(),
     estadoCC: z.string().optional().nullable(),
     municipioCC: z.string().optional().nullable(),
     parroquiaCC: z.string().optional().nullable(),
@@ -13,7 +13,7 @@ export const sigecomSchema = z
     (data) =>
       !!data.nombres ||
       !!data.cuentaContrato ||
-      !!data.cedula ||
+      !!data.documento ||
       !!data.estadoCC ||
       !!data.municipioCC ||
       !!data.parroquiaCC,
