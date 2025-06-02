@@ -5,7 +5,7 @@ export const sigecomSchema = z
     nombres: z.string().optional(),
     cuentasap: z.string().optional(),
     documento: z.string().optional(),
-    tipoCedula: z.enum(tiposCedula).optional(),
+    tipoCedula: z.enum(tiposCedula).optional().nullable().or(z.literal("")),
     estadoCC: z.string().optional().nullable(),
     municipioCC: z.string().optional().nullable(),
     parroquiaCC: z.string().optional().nullable(),

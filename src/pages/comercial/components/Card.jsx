@@ -1,20 +1,26 @@
 import {
+  faIdCard,
   faPlugCircleCheck,
   faRightToBracket,
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { Modal } from "bootstrap/dist/js/bootstrap.bundle.min";
+
 import PropTypes from "prop-types";
 
-export default function Card({ modalS }) {
+export default function Card({ modalS, reporte }) {
   return (
     <>
       <div className="card border-white text-center shadow p-3 mb-5 bg-body-tertiary rounded">
         <div className="card-body">
           <div className="text-center">
-            <FontAwesomeIcon icon={faPlugCircleCheck} className="fs-1" />
+            {reporte === "SIGECOM" && (
+              <FontAwesomeIcon icon={faPlugCircleCheck} className="fs-1" />
+            )}
+            {reporte === "CATASTRO" && (
+              <FontAwesomeIcon icon={faIdCard} className="fs-1" />
+            )}
           </div>
-          <h5 className="card-title">SIGECOM</h5>
+          <h5 className="card-title">{reporte}</h5>
 
           <div className="btn-group btn-group-sm mt-2" role="group">
             <button type="button" className="btn btn-primary" onClick={modalS}>
@@ -29,4 +35,5 @@ export default function Card({ modalS }) {
 
 Card.propTypes = {
   modalS: PropTypes.object.isRequired,
+  reporte: PropTypes.string.isRequired,
 };

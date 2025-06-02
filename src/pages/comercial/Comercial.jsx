@@ -3,14 +3,20 @@ import Dash from "../../components/layouts/Dash";
 import Card from "./components/Card";
 import ModalSigecom from "./components/ModalSigecom";
 import { Toast } from "bootstrap/dist/js/bootstrap.bundle.min";
+import ModalCatastro from "./components/ModalCatastro";
 
 export default function Comercial() {
   const [showModalSigecom, setShowModalSigecom] = useState(false);
+  const [showModalCatastro, setShowModalCatastro] = useState(false);
   const [toastMessage, setToastMessage] = useState("");
   const [showToast, setShowToast] = useState(false);
 
   const handleCloseModal = () => {
     setShowModalSigecom(false);
+  };
+
+  const handleCloseModalCatastro = () => {
+    setShowModalCatastro(false);
   };
 
   const handleShowToast = (message) => {
@@ -39,10 +45,14 @@ export default function Comercial() {
         handleClose={handleCloseModal}
         handleShowToast={handleShowToast}
       />
+      <ModalCatastro
+        show={showModalCatastro}
+        handleClose={handleCloseModalCatastro}
+        handleShowToast={handleShowToast}
+      />
       <div className="d-flex justify-content-between align-items-center">
         <h5 className="card-title fs-3">Comercial</h5>
       </div>
-
       <div className="container">
         <div className="form-floating mb-3 mt-3">
           <input
@@ -54,7 +64,18 @@ export default function Comercial() {
           <label htmlFor="floatingInput">Buscar Reporte</label>
         </div>
         <div className="row row-cols-1 row-cols-md-3 g-4">
-          <Card modalS={() => setShowModalSigecom(true)} />
+          <div className="col">
+            <Card
+              modalS={() => setShowModalSigecom(true)}
+              reporte={"SIGECOM"}
+            />
+          </div>
+          <div className="col">
+            <Card
+              modalS={() => setShowModalCatastro(true)}
+              reporte={"CATASTRO"}
+            />
+          </div>
         </div>
       </div>
       <div className="toast-container position-fixed bottom-0 end-0 p-3">

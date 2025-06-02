@@ -131,15 +131,16 @@ function FormSigecom({ onSubmit, defaultValues, handleClose }) {
     <form className="row g-3" onSubmit={handleSubmit(onSubmitForm)}>
       <div className="row g-3">
         <div className="col-6">
-          <div className="input-group ">
+          <div className="input-group">
             <select
               className={`form-select flex-grow-0 bg-light ${
                 errors.tipocedula ? "is-invalid" : ""
               }`}
-              style={{ width: "60px" }}
+              style={{ width: "90px" }}
               aria-label="Tipo de documento"
               {...register("tipoCedula")}
             >
+              <option value="">Tipo</option> {/* <-- Opción vacía */}
               <option value="V">V</option>
               <option value="E">E</option>
             </select>

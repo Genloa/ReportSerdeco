@@ -4,7 +4,7 @@ import FormSigecom from "./FormSigecom";
 export default function ModalSigecom({ show, handleClose, handleShowToast }) {
   const defaultValues = {
     documento: "",
-    tipoCedula: " ", // Valor por defecto
+    tipoCedula: "", // Valor por defecto
     cuentasap: "",
     estadoCC: null,
     municipioCC: null,
