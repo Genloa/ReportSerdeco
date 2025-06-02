@@ -1,9 +1,11 @@
+import { exportToExcel } from "../../../func/pasarExcel";
 import FormSigecom from "./FormSigecom";
 
 export default function ModalSigecom({ show, handleClose, handleShowToast }) {
   const defaultValues = {
     documento: "",
-    cuentaContrato: "",
+    tipoCedula: " ", // Valor por defecto
+    cuentasap: "",
     estadoCC: null,
     municipioCC: null,
     parroquiaCC: null,
@@ -11,6 +13,7 @@ export default function ModalSigecom({ show, handleClose, handleShowToast }) {
 
   const onSubmit = async (data, resetForm) => {
     try {
+      console.log("Datos enviados:", data);
       const response = await fetch("http://localhost:3001/api/getSigecom", {
         method: "POST",
         headers: {
@@ -20,6 +23,11 @@ export default function ModalSigecom({ show, handleClose, handleShowToast }) {
       });
       const result = await response.json();
       console.log("Datos enviados:", result);
+      exportToExcel(result, "usuarios.xlsx");
+      if (!result || result.length === 0) {
+        handleShowToast("No se encontraron resultados");
+        return;
+      }
       handleShowToast("Consulta realizada correctamente");
       handleClose();
       resetForm(defaultValues);

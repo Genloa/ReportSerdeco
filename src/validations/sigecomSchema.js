@@ -1,10 +1,11 @@
 import { z } from "zod";
-
+const tiposCedula = ["V", "E", "G", "J"];
 export const sigecomSchema = z
   .object({
     nombres: z.string().optional(),
-    cuentaContrato: z.string().optional(),
+    cuentasap: z.string().optional(),
     documento: z.string().optional(),
+    tipoCedula: z.enum(tiposCedula).optional(),
     estadoCC: z.string().optional().nullable(),
     municipioCC: z.string().optional().nullable(),
     parroquiaCC: z.string().optional().nullable(),
@@ -12,8 +13,9 @@ export const sigecomSchema = z
   .refine(
     (data) =>
       !!data.nombres ||
-      !!data.cuentaContrato ||
+      !!data.cuentasap ||
       !!data.documento ||
+      !!data.tipoCedula ||
       !!data.estadoCC ||
       !!data.municipioCC ||
       !!data.parroquiaCC,

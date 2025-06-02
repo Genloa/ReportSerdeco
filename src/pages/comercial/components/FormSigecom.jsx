@@ -46,6 +46,7 @@ function FormSigecom({ onSubmit, defaultValues, handleClose }) {
         }
       });
       setEstados(uniqueEstados);
+      console.log("Estados fetched:", uniqueEstados);
     } catch (error) {
       console.error("Error fetching estados:", error);
     }
@@ -118,14 +119,30 @@ function FormSigecom({ onSubmit, defaultValues, handleClose }) {
   };
 
   const onSubmitForm = (data) => {
-    onSubmit(data, reset);
+    const { tipoCedula, documento, ...rest } = data;
+    const dataConcatenada = {
+      ...rest,
+      documento: `${tipoCedula || ""}${documento || ""}`,
+    };
+    onSubmit(dataConcatenada, reset);
   };
 
   return (
     <form className="row g-3" onSubmit={handleSubmit(onSubmitForm)}>
       <div className="row g-3">
         <div className="col-6">
-          <div className="form-floating">
+          <div className="input-group ">
+            <select
+              className={`form-select flex-grow-0 bg-light ${
+                errors.tipocedula ? "is-invalid" : ""
+              }`}
+              style={{ width: "60px" }}
+              aria-label="Tipo de documento"
+              {...register("tipoCedula")}
+            >
+              <option value="V">V</option>
+              <option value="E">E</option>
+            </select>
             <input
               type="text"
               id="documento"
@@ -134,7 +151,7 @@ function FormSigecom({ onSubmit, defaultValues, handleClose }) {
               aria-label="documento"
               {...register("documento")}
             />
-            <label htmlFor="documento">Cedula Usuario</label>
+            <label htmlFor="documento"></label>
             {errors.documento?.message && (
               <div className="invalid-feedback">
                 {errors.documento?.message}
@@ -146,16 +163,16 @@ function FormSigecom({ onSubmit, defaultValues, handleClose }) {
           <div className="form-floating">
             <input
               type="text"
-              id="cuentaContrato"
-              className={getInputClassName("cuentaContrato")}
-              placeholder="cuentaContrato"
-              aria-label="cuentaContrato"
-              {...register("cuentaContrato")}
+              id="cuentasap"
+              className={getInputClassName("cuentasap")}
+              placeholder="cuentasap"
+              aria-label="cuentasap"
+              {...register("cuentasap")}
             />
-            <label htmlFor="cuentaContrato">Cuenta Contrato</label>
-            {errors.cuentaContrato?.message && (
+            <label htmlFor="cuentasap">Cuenta Contrato</label>
+            {errors.cuentasap?.message && (
               <div className="invalid-feedback">
-                {errors.cuentaContrato?.message}
+                {errors.cuentasap?.message}
               </div>
             )}
           </div>

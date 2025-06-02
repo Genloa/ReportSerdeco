@@ -8,13 +8,12 @@ datasource db {
 }
 
 model catastro {
-  id             Int      @id @default(autoincrement())
   interlocutor   BigInt
   fecha          DateTime
   tarifa         String?
-  cuentaContrato BigInt
+  cuentaContrato BigInt     @id
   ptoSuministro  BigInt
-  monto          Decimal  @db.Decimal(18, 2)
+  monto          Decimal    @db.Decimal(18, 2)
   cnae           BigInt?
   instalacion    String?
   nombre         String
@@ -26,6 +25,7 @@ model catastro {
   contrato       BigInt
   telefono1      String?
   telefono2      String?
+  operadoras     operadoras @relation(fields: [interlocutor], references: [interlocultor], onDelete: NoAction, onUpdate: NoAction, map: "operadora_catastro")
 }
 
 model deudaTotal {
@@ -50,6 +50,7 @@ model deudaTotal {
   fechaBaja        String?
 }
 
+/// The underlying table does not contain a valid unique identifier and can therefore currently not be handled by Prisma Client.
 model sigecom {
   estadoUser      String? @db.Char(120)
   municipioUser   String? @db.Char(120)
@@ -64,7 +65,7 @@ model sigecom {
   estadoCC        String? @db.Char(120)
   municipioCC     String? @db.Char(120)
   parroquiaCC     String? @db.Char(120)
-  cuentaContrato  String? @db.Char(120)
+  cuenta          String? @db.Char(120)
   tarifa          String? @db.Char(120)
   device          String? @db.Char(120)
   cuentasap       String? @db.Char(120)
@@ -74,7 +75,17 @@ model sigecom {
   urbanizacion    String? @db.Char(300)
   puntoSuministro String? @db.Char(300)
   referencia      String? @db.Char(300)
-  fechaCCuenta    String? @db.Char(20)
+  fechaCCuenta    String? @db.Char(120)
   estatusCC       String? @db.Char(120)
   id              Int     @id @default(autoincrement())
+}
+
+model operadoras {
+  interlocultor BigInt     @id
+  nombre        String     @db.Char(120)
+  estado        String     @db.Char(120)
+  municipio     String     @db.Char(120)
+  servicio      String     @db.Char(120)
+  estatus       String?    @db.Char(50)
+  catastro      catastro[]
 }
