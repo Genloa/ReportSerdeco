@@ -8,6 +8,8 @@ import express from "express";
 
 // Importa las rutas de los usuarios desde el archivo 'users.routes.js'.
 import estados from "./routes/estados.routes.js";
+import operadoras from "./routes/operadoras.routes.js";
+import getCatastro from "./routes/getCatastro.routes.js";
 import getSigecom from "./routes/getSigecom.routes.js";
 // Crea una nueva aplicación Express.
 const app = express();
@@ -22,8 +24,9 @@ app.use(express.json());
 
 // Usa las rutas de los usuarios para cualquier ruta que comienza con '/api'.
 app.use("/api", estados);
+app.use("/api", operadoras);
 app.use("/api", getSigecom);
-
+app.use("/api", getCatastro);
 app.listen(3001);
 
 console.log("server on port", 3001);

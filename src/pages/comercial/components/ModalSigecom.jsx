@@ -23,7 +23,15 @@ export default function ModalSigecom({ show, handleClose, handleShowToast }) {
       });
       const result = await response.json();
       console.log("Datos enviados:", result);
-      exportToExcel(result, "usuarios.xlsx");
+      const fileNameParts = [
+        data.documento,
+        data.cuentasap,
+        data.estadoCC,
+        data.municipioCC,
+        data.parroquiaCC,
+      ].filter(Boolean)
+        .join("_");
+      exportToExcel(result, `DATA_SIGECOM${fileNameParts ? "_" + fileNameParts : ""}.xlsx`);
       if (!result || result.length === 0) {
         handleShowToast("No se encontraron resultados");
         return;

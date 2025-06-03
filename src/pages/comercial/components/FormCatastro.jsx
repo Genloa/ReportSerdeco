@@ -3,11 +3,12 @@ import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import Select from "react-select";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { sigecomSchema } from "../../../validations/sigecomSchema";
+import { catastroSchema } from "../../../validations/catastroSchema";
 
 function FormCatastro({ onSubmit, defaultValues, handleClose }) {
-  const [operadoras, setOperadoras] = useState([]);
   const [municipios, setMunicipios] = useState([]);
+  const [interlocutores, setInterlocutores] = useState([]);
+  const [estados, setEstados] = useState([]);
 
   const {
     register,
@@ -19,71 +20,85 @@ function FormCatastro({ onSubmit, defaultValues, handleClose }) {
   } = useForm({
     mode: "onChange",
     defaultValues,
-    resolver: zodResolver(sigecomSchema),
+    resolver: zodResolver(catastroSchema),
   });
 
   useEffect(() => {
     reset(defaultValues);
-    fetchEstado();
-    fetchMunicipios();
+    fetchData();
   }, [defaultValues, reset]);
 
   const enpoint = "http://localhost:3001/api";
 
-  const fetchEstado = async () => {
+  const fetchData = async () => {
     try {
-      const response = await fetch(`${enpoint}/Operadoras`);
-      const fetchedOperadoras = await response.json();
-      const uniqueOperadoras = [];
-      const seen = new Set();
-      fetchedOperadoras.forEach((operadora) => {
-        if (!seen.has(operadora.estadoCC)) {
-          seen.add(operadora.estadoCC);
-          uniqueOperadoras.push(operadora);
+      const response = await fetch(`${enpoint}/operadoras`);
+      const data = await response.json();
+
+      // Estados únicos
+      const estadosUnicos = [];
+      const seenEstados = new Set();
+      data.forEach((item) => {
+        if (item.estado && !seenEstados.has(item.estado)) {
+          seenEstados.add(item.estado);
+          estadosUnicos.push({ value: item.estado, label: item.estado });
         }
       });
-      setOperadoras(uniqueOperadoras);
-      console.log("Operadoras fetched:", uniqueOperadoras);
+      setEstados(estadosUnicos);
+
+      // Interlocutores únicos
+      const interlocutoresUnicos = [];
+      const seenInter = new Set();
+      data.forEach((item) => {
+        if (item.interlocutor && !seenInter.has(item.interlocutor)) {
+          seenInter.add(item.interlocutor);
+          interlocutoresUnicos.push({
+            value: item.interlocutor,
+            label: item.interlocutor,
+          });
+        }
+      });
+      setInterlocutores(interlocutoresUnicos);
+
+      // Municipios únicos
+      const municipiosUnicos = [];
+      const seenMunicipios = new Set();
+      data.forEach((item) => {
+        if (
+          item.municipio &&
+          item.estado &&
+          !seenMunicipios.has(`${item.estado}-${item.municipio}`)
+        ) {
+          seenMunicipios.add(`${item.estado}-${item.municipio}`);
+          municipiosUnicos.push({
+            municipio: item.municipio,
+            estado: item.estado,
+          });
+        }
+      });
+      setMunicipios(municipiosUnicos);
     } catch (error) {
-      console.error("Error fetching Operadoras:", error);
+      console.error("Error fetching data:", error);
     }
   };
 
-  const fetchMunicipios = async () => {
-    try {
-      const response = await fetch(`${enpoint}/Operadoras`);
-      const fetched = await response.json();
-      setMunicipios(fetched);
-    } catch (error) {
-      console.error("Error fetching municipios:", error);
-    }
-  };
-
-  const estadoOptions = operadoras.map((operadora) => ({
-    value: operadora.estadoCC,
-    label: operadora.estadoCC,
-  }));
-
-  const interlocutorOptions = operadoras.map((operadora) => ({
-    value: operadora.interlocutor,
-    label: operadora.interlocutor,
-  }));
-
+  // Opciones para selects
+  const estadoOptions = estados;
+  const interlocutorOptions = interlocutores;
   const municipioOptions = municipios
     .filter(
       (mun) =>
-        !control._formValues.estadoCC ||
-        mun.estadoCC === control._formValues.estadoCC
+        !control._formValues.estado || mun.estado === control._formValues.estado
     )
     .reduce((acc, mun) => {
-      if (!acc.some((item) => item.municipioCC === mun.municipioCC)) {
+      if (!acc.some((item) => item.municipio === mun.municipio)) {
         acc.push(mun);
       }
       return acc;
     }, [])
     .map((mun) => ({
-      value: mun.municipioCC,
-      label: mun.municipioCC,
+      value: mun.municipio,
+      label: mun.municipio,
     }));
 
   const getInputClassName = (fieldName) => {
@@ -94,64 +109,69 @@ function FormCatastro({ onSubmit, defaultValues, handleClose }) {
   };
 
   const onSubmitForm = (data) => {
-    const { tipoCedula, documento, ...rest } = data;
-    const dataConcatenada = {
-      ...rest,
-      documento: `${tipoCedula || ""}${documento || ""}`,
-    };
-    onSubmit(dataConcatenada, reset);
+    if (!data.cedula && data.tipoCedula) {
+      const { tipoCedula, cedula, ...rest } = data;
+      const dataConcatenada = {
+        ...rest,
+        cedula: `${tipoCedula || ""}-${cedula || ""}`,
+      };
+
+      onSubmit(dataConcatenada, reset);
+    } else {
+      onSubmit(data, reset);
+    }
   };
 
   return (
     <form className="row g-3" onSubmit={handleSubmit(onSubmitForm)}>
       <div className="row g-3">
-        <div className="col-6">
+        <div className="col-4">
+          <div className="form-floating">
+            <input
+              type="text"
+              id="cuentaContrato"
+              className={getInputClassName("cuentaContrato")}
+              placeholder="cuentaContrato"
+              aria-label="cuentaContrato"
+              {...register("cuentaContrato")}
+            />
+            <label htmlFor="cuentaContrato">Cuenta Contrato</label>
+            {errors.cuentaContrato?.message && (
+              <div className="invalid-feedback">
+                {errors.cuentaContrato?.message}
+              </div>
+            )}
+          </div>
+        </div>
+        <div className="col-4">
           <div className="input-group ">
             <select
               className={`form-select flex-grow-0 bg-light ${
                 errors.tipocedula ? "is-invalid" : ""
               }`}
-              style={{ width: "60px" }}
-              aria-label="Tipo de documento"
+              style={{ width: "80px" }}
+              aria-label="Tipo de cedula"
               {...register("tipoCedula")}
             >
+              <option value="">Tipo</option>
               <option value="V">V</option>
               <option value="E">E</option>
             </select>
             <input
               type="text"
-              id="documento"
-              className={getInputClassName("documento")}
-              placeholder="documento"
-              aria-label="documento"
-              {...register("documento")}
+              id="cedula"
+              className={getInputClassName("cedula")}
+              placeholder="cedula"
+              aria-label="cedula"
+              {...register("cedula")}
             />
-            <label htmlFor="documento"></label>
-            {errors.documento?.message && (
-              <div className="invalid-feedback">
-                {errors.documento?.message}
-              </div>
+            <label htmlFor="cedula"></label>
+            {errors.cedula?.message && (
+              <div className="invalid-feedback">{errors.cedula?.message}</div>
             )}
           </div>
         </div>
-        <div className="col-6">
-          <div className="form-floating">
-            <input
-              type="text"
-              id="cuentasap"
-              className={getInputClassName("cuentasap")}
-              placeholder="cuentasap"
-              aria-label="cuentasap"
-              {...register("cuentasap")}
-            />
-            <label htmlFor="cuentasap">Cuenta Contrato</label>
-            {errors.cuentasap?.message && (
-              <div className="invalid-feedback">
-                {errors.cuentasap?.message}
-              </div>
-            )}
-          </div>
-        </div>
+
         {/* Select Estado */}
         <div className="col-4">
           <Controller
@@ -161,7 +181,7 @@ function FormCatastro({ onSubmit, defaultValues, handleClose }) {
               <div>
                 <Select
                   {...field}
-                  options={estadoOptions}
+                  options={interlocutorOptions}
                   placeholder="Seleccionar interlocutor"
                   isClearable
                   value={
@@ -173,7 +193,6 @@ function FormCatastro({ onSubmit, defaultValues, handleClose }) {
                     field.onChange(
                       selectedOption ? selectedOption.value : null
                     );
-                    setValue("municipioCC", null);
                   }}
                 />
                 {errors.interlocutor && (
@@ -190,7 +209,7 @@ function FormCatastro({ onSubmit, defaultValues, handleClose }) {
         <div className="col-4">
           <Controller
             control={control}
-            name="estadoCC"
+            name="estado"
             render={({ field }) => (
               <div>
                 <Select
@@ -207,12 +226,12 @@ function FormCatastro({ onSubmit, defaultValues, handleClose }) {
                     field.onChange(
                       selectedOption ? selectedOption.value : null
                     );
-                    setValue("municipioCC", null);
+                    setValue("municipio", null);
                   }}
                 />
-                {errors.estadoCC && (
+                {errors.estado && (
                   <div className="invalid-feedback d-block">
-                    {errors.estadoCC.message}
+                    {errors.estado.message}
                   </div>
                 )}
               </div>
@@ -224,7 +243,7 @@ function FormCatastro({ onSubmit, defaultValues, handleClose }) {
         <div className="col-4">
           <Controller
             control={control}
-            name="municipioCC"
+            name="municipio"
             render={({ field }) => (
               <div>
                 <Select
@@ -237,18 +256,37 @@ function FormCatastro({ onSubmit, defaultValues, handleClose }) {
                       (option) => option.value === field.value
                     ) || null
                   }
-                  isDisabled={!control._formValues.estadoCC}
+                  onChange={(selectedOption) => {
+                    field.onChange(
+                      selectedOption ? selectedOption.value : null
+                    );
+                  }}
+                  isDisabled={!control._formValues.estado}
                 />
-                {errors.municipioCC && (
+                {errors.municipio && (
                   <div className="invalid-feedback d-block">
-                    {errors.municipioCC.message}
+                    {errors.municipio.message}
                   </div>
                 )}
               </div>
             )}
           />
         </div>
+        <div className="col-4">
+          <select
+            className={`form-select flex-grow-0 bg-light ${
+              errors.servicio ? "is-invalid" : ""
+            }`}
+            aria-label="servicios"
+            {...register("servicio")}
+          >
+            <option value="">Servicio</option>
+            <option value="Aseo">Aseo</option>
+            <option value="Relleno">Relleno</option>
+          </select>
+        </div>
       </div>
+
       <div className="modal-footer">
         <button
           type="button"
@@ -258,7 +296,7 @@ function FormCatastro({ onSubmit, defaultValues, handleClose }) {
         >
           Cancelar
         </button>
-        <button type="submit" className="btn btn-primary">
+        <button type="submit" className="btn btn-success">
           Generar
         </button>
       </div>

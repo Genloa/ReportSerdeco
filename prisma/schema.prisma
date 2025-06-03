@@ -25,7 +25,7 @@ model catastro {
   contrato       BigInt
   telefono1      String?
   telefono2      String?
-  operadoras     operadoras @relation(fields: [interlocutor], references: [interlocultor], onDelete: NoAction, onUpdate: NoAction, map: "operadora_catastro")
+  operadoras     operadoras @relation(fields: [interlocutor], references: [interlocutor], onDelete: NoAction, onUpdate: NoAction, map: "operadora_catastro")
 }
 
 model deudaTotal {
@@ -81,11 +81,11 @@ model sigecom {
 }
 
 model operadoras {
-  interlocultor BigInt     @id
-  nombre        String     @db.Char(120)
-  estado        String     @db.Char(120)
-  municipio     String     @db.Char(120)
-  servicio      String     @db.Char(120)
-  estatus       String?    @db.Char(50)
-  catastro      catastro[]
+  interlocutor BigInt     @id
+  nombre       String     @db.Char(120)
+  estado       String     @db.Char(120)
+  municipio    String     @db.Char(120)
+  servicio     String     @db.Char(120)
+  estatus      String?    @db.Char(50)
+  catastro     catastro[]
 }
