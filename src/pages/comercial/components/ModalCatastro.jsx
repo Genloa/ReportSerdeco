@@ -4,6 +4,7 @@ import { exportToExcel } from "../../../func/pasarExcel";
 import ReactPaginate from "react-paginate";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faDownload } from "@fortawesome/free-solid-svg-icons";
+import Table from "./Table";
 
 export default function ModalCatastro({ show, handleClose, handleShowToast }) {
   const defaultValues = {
@@ -21,10 +22,11 @@ export default function ModalCatastro({ show, handleClose, handleShowToast }) {
   const [progress, setProgress] = useState(0);
   const [resultados, setResultados] = useState([]);
   const [datos, setDatos] = useState("");
+  const [resumenCnae, setResumenCnae] = useState([]);
   // Estados para paginación
   const [currentPage, setCurrentPage] = useState(0);
   const resultadosPorPagina = 10; // Puedes ajustar este valor
-
+  const enpoint = "http://localhost:3001/api";
   // Lógica de paginación
   const pagesVisited = currentPage * resultadosPorPagina;
   const displayResultados = resultados.slice(
@@ -40,6 +42,7 @@ export default function ModalCatastro({ show, handleClose, handleShowToast }) {
   const handleReporteChange = (event) => {
     setSelectedConsulta(event.target.value);
     setResultados([]);
+    setResumenCnae([]); // Limpia el resumenCnae al cambiar de reporte
     setCurrentPage(0); // Reinicia la página al cambiar de reporte
   };
 
@@ -48,7 +51,7 @@ export default function ModalCatastro({ show, handleClose, handleShowToast }) {
     setLoading(true);
 
     try {
-      const response = await fetch("http://localhost:3001/api/getCatastro", {
+      const response = await fetch(`${enpoint}/getCatastro`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -125,6 +128,23 @@ export default function ModalCatastro({ show, handleClose, handleShowToast }) {
     setProgress(100);
   };
 
+  const generaResumen = async (selected) => {
+    if (selected === "resumen_cnae") {
+      const response = await fetch(`${enpoint}/getCatastroCnae`);
+      const data = await response.json();
+
+      setResumenCnae(data); // Guardar datos del resumen CNAE
+      console.log("Resumen generado: Cenae", data);
+    }
+    if (selected === "resumen_cnae_Precio0") {
+      const response = await fetch(`${enpoint}/getCatastroCnaePrecio`);
+      const data = await response.json();
+
+      setResumenCnae(data); // Guardar datos del resumen CNAE con precio 0
+      console.log("Resumen generado: Cenae Precio 0", data);
+    }
+  };
+
   return (
     <>
       <div
@@ -162,14 +182,29 @@ export default function ModalCatastro({ show, handleClose, handleShowToast }) {
                 >
                   <option value="">Seleccione</option>
                   <option value="especifica">Catastro Especifica</option>
-                  <option value="resumen_cenae">Resumen por CNEA</option>
-                  <option value="resumen_publicos">Resumen Publicos</option>
-                  <option value="resumen_privados">Resumen Privados</option>
+                  <option value="resumen_cnae">Resumen por CNEA</option>
+                  <option value="resumen_cnae_Precio0">
+                    Resumen por CNAE y precio 0
+                  </option>
                 </select>
                 <label className="z-0" htmlFor="floatingConsultaType">
                   Reportes
                 </label>
               </div>
+
+              {selectedReporte != "especifica" &&
+                selectedReporte.length > 0 && (
+                  <div className="d-grid gap-2 d-md-flex justify-content-md-end me-3">
+                    <button
+                      className="btn btn-success"
+                      type="button"
+                      onClick={() => generaResumen(selectedReporte)}
+                    >
+                      Generar Resumen
+                    </button>
+                  </div>
+                )}
+
               {/* Botón para mostrar/ocultar el formulario si hay resultados */}
               {resultados && resultados.length > 0 && (
                 <div className="d-grid gap-2 d-md-flex justify-content-md-end">
@@ -270,6 +305,27 @@ export default function ModalCatastro({ show, handleClose, handleShowToast }) {
                   />
                 </>
               )}
+
+              {/* Tabla de resumen CNAE */}
+
+              {selectedReporte === "resumen_cnae" && resumenCnae.length > 0 && (
+                <>
+                  <div className="table-responsive m-4">
+                    <Table data={resumenCnae} nombre={"RESUMEN_CNAE.xlsx"} />
+                  </div>
+                </>
+              )}
+              {selectedReporte === "resumen_cnae_Precio0" &&
+                resumenCnae.length > 0 && (
+                  <>
+                    <div className="table-responsive m-4">
+                      <Table
+                        data={resumenCnae}
+                        nombre={"RESUMEN_CNAE_PRECIO0.xlsx"}
+                      />
+                    </div>
+                  </>
+                )}
             </div>
           </div>
         </div>

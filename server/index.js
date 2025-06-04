@@ -10,6 +10,8 @@ import express from "express";
 import estados from "./routes/estados.routes.js";
 import operadoras from "./routes/operadoras.routes.js";
 import getCatastro from "./routes/getCatastro.routes.js";
+import getCatastroCnae from "./routes/getCatastroCnae.routes.js";
+import getCatastroCnaePrecio from "./routes/getCatastroCnaePrecio.routes.js";
 import getSigecom from "./routes/getSigecom.routes.js";
 // Crea una nueva aplicación Express.
 const app = express();
@@ -27,6 +29,8 @@ app.use("/api", estados);
 app.use("/api", operadoras);
 app.use("/api", getSigecom);
 app.use("/api", getCatastro);
+app.use("/api", getCatastroCnae);
+app.use("/api", getCatastroCnaePrecio);
 app.listen(3001);
 
 console.log("server on port", 3001);

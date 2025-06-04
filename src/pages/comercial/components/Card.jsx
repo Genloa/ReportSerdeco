@@ -23,7 +23,7 @@ export default function Card({ modalS, reporte }) {
           <h5 className="card-title">{reporte}</h5>
 
           <div className="btn-group btn-group-sm mt-2" role="group">
-            <button type="button" className="btn btn-primary" onClick={modalS}>
+            <button type="button" className="btn btn-success" onClick={modalS}>
               <FontAwesomeIcon icon={faRightToBracket} className="fs-5" />
             </button>
           </div>
