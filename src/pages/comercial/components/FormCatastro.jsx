@@ -109,7 +109,7 @@ function FormCatastro({ onSubmit, defaultValues, handleClose }) {
   };
 
   const onSubmitForm = (data) => {
-    if (!data.cedula && data.tipoCedula) {
+    if (data.cedula.length > 0 && data.tipoCedula.length > 0) {
       const { tipoCedula, cedula, ...rest } = data;
       const dataConcatenada = {
         ...rest,

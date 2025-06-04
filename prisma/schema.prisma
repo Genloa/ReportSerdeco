@@ -29,17 +29,16 @@ model catastro {
 }
 
 model deudaTotal {
-  id               Int      @id @default(autoincrement())
   interlocutor     BigInt
   fecha            DateTime
   interlocutorUser BigInt
-  cuentaContrato   BigInt
+  cuentaContrato   BigInt     @id
   contrato         BigInt
   ptoSuministro    BigInt
   cnae             BigInt
   nombre           String
-  aforo            Decimal  @db.Decimal(10, 2)
-  total            Decimal  @db.Decimal(10, 2)
+  aforo            Decimal    @db.Decimal(10, 2)
+  total            Decimal    @db.Decimal(10, 2)
   parroquia        String?
   direccion        String?
   cantidadFacturas Int?
@@ -48,6 +47,7 @@ model deudaTotal {
   retail           String?
   centro           String?
   fechaBaja        String?
+  operadoras_deuda operadoras @relation(fields: [interlocutor], references: [interlocutor], onDelete: NoAction, onUpdate: NoAction, map: "operadora_deudaTotal")
 }
 
 /// The underlying table does not contain a valid unique identifier and can therefore currently not be handled by Prisma Client.
@@ -81,11 +81,12 @@ model sigecom {
 }
 
 model operadoras {
-  interlocutor BigInt     @id
-  nombre       String     @db.Char(120)
-  estado       String     @db.Char(120)
-  municipio    String     @db.Char(120)
-  servicio     String     @db.Char(120)
-  estatus      String?    @db.Char(50)
+  interlocutor BigInt       @id
+  nombre       String       @db.Char(120)
+  estado       String       @db.Char(120)
+  municipio    String       @db.Char(120)
+  servicio     String       @db.Char(120)
+  estatus      String?      @db.Char(50)
   catastro     catastro[]
+  deudaTotal   deudaTotal[]
 }

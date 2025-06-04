@@ -1,4 +1,5 @@
 import {
+  faFileInvoiceDollar,
   faIdCard,
   faPlugCircleCheck,
   faRightToBracket,
@@ -18,6 +19,9 @@ export default function Card({ modalS, reporte }) {
             )}
             {reporte === "CATASTRO" && (
               <FontAwesomeIcon icon={faIdCard} className="fs-1" />
+            )}
+            {reporte === "DEUDA" && (
+              <FontAwesomeIcon icon={faFileInvoiceDollar} className="fs-1" />
             )}
           </div>
           <h5 className="card-title">{reporte}</h5>

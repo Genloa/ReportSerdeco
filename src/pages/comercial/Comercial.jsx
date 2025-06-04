@@ -4,10 +4,12 @@ import Card from "./components/Card";
 import ModalSigecom from "./components/ModalSigecom";
 import { Toast } from "bootstrap/dist/js/bootstrap.bundle.min";
 import ModalCatastro from "./components/ModalCatastro";
+import ModalDeuda from "./components/ModalDeuda";
 
 export default function Comercial() {
   const [showModalSigecom, setShowModalSigecom] = useState(false);
   const [showModalCatastro, setShowModalCatastro] = useState(false);
+  const [showModalDeuda, setShowModalDeuda] = useState(false);
   const [toastMessage, setToastMessage] = useState("");
   const [showToast, setShowToast] = useState(false);
 
@@ -18,7 +20,9 @@ export default function Comercial() {
   const handleCloseModalCatastro = () => {
     setShowModalCatastro(false);
   };
-
+  const handleCloseModalDeuda = () => {
+    setShowModalDeuda(false);
+  };
   const handleShowToast = (message) => {
     setToastMessage(message);
     setShowToast(true);
@@ -50,6 +54,12 @@ export default function Comercial() {
         handleClose={handleCloseModalCatastro}
         handleShowToast={handleShowToast}
       />
+      <ModalDeuda
+        show={showModalDeuda}
+        handleClose={handleCloseModalDeuda}
+        handleShowToast={handleShowToast}
+      />
+
       <div className="d-flex justify-content-between align-items-center">
         <h5 className="card-title fs-3">Comercial</h5>
       </div>
@@ -75,6 +85,9 @@ export default function Comercial() {
               modalS={() => setShowModalCatastro(true)}
               reporte={"CATASTRO"}
             />
+          </div>
+          <div className="col">
+            <Card modalS={() => setShowModalDeuda(true)} reporte={"DEUDA"} />
           </div>
         </div>
       </div>

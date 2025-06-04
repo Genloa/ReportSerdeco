@@ -101,7 +101,6 @@ export default function ModalCatastro({ show, handleClose, handleShowToast }) {
           data.cuentaContrato,
           data.estado,
           data.municipio,
-          data.parroquia,
         ]
           .filter(Boolean)
           .join("_");
@@ -115,7 +114,6 @@ export default function ModalCatastro({ show, handleClose, handleShowToast }) {
         data.cuentaContrato,
         data.estado,
         data.municipio,
-        data.parroquia,
       ]
         .filter(Boolean)
         .join("_");
@@ -274,6 +272,8 @@ export default function ModalCatastro({ show, handleClose, handleShowToast }) {
                         <tr>
                           <th>Interlocutor</th>
                           <th>Cuenta Contrato</th>
+                          <th>Nombre Usuario</th>
+                          <th>Cedula</th>
                           <th>CNAE</th>
                           <th>Tarifa</th>
                         </tr>
@@ -283,6 +283,8 @@ export default function ModalCatastro({ show, handleClose, handleShowToast }) {
                           <tr key={idx}>
                             <td>{item.interlocutor}</td>
                             <td>{item.cuentaContrato}</td>
+                            <td>{item.nombre}</td>
+                            <td>{item.cedula}</td>
                             <td>{item.cnae}</td>
                             <td>{item.tarifa}</td>
                           </tr>

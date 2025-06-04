@@ -9,9 +9,12 @@ import express from "express";
 // Importa las rutas de los usuarios desde el archivo 'users.routes.js'.
 import estados from "./routes/estados.routes.js";
 import operadoras from "./routes/operadoras.routes.js";
+//catastro
 import getCatastro from "./routes/getCatastro.routes.js";
 import getCatastroCnae from "./routes/getCatastroCnae.routes.js";
 import getCatastroCnaePrecio from "./routes/getCatastroCnaePrecio.routes.js";
+//deuda
+import getDeuda from "./routes/getDeuda.routes.js";
 import getSigecom from "./routes/getSigecom.routes.js";
 // Crea una nueva aplicación Express.
 const app = express();
@@ -31,6 +34,7 @@ app.use("/api", getSigecom);
 app.use("/api", getCatastro);
 app.use("/api", getCatastroCnae);
 app.use("/api", getCatastroCnaePrecio);
+app.use("/api", getDeuda);
 app.listen(3001);
 
 console.log("server on port", 3001);
