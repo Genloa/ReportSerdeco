@@ -44,16 +44,29 @@ router.post("/getDeuda", async (req, res) => {
     }
     console.log(filtrosDeuda);
     let deuda = [];
-    if (!filtrosDeuda.cnae) {
+    // Quita los campos de checkboxes del objeto filtrosDeuda para la consulta general
+    const {
+      cnaeResidencial,
+      cnaeComercial,
+      cnaeIndustrial,
+      cnaeNoFaturable,
+      ...filtrosDeudaSinCnae
+    } = filtrosDeuda;
+    if (
+      filtrosDeuda.cnaeResidencial === false &&
+      filtrosDeuda.cnaeComercial === false &&
+      filtrosDeuda.cnaeIndustrial === false &&
+      filtrosDeuda.cnaeNoFaturable === false
+    ) {
       // Si no hay filtro de cnae, busca con los demás filtros
       deuda = await prisma.deudaTotal.findMany({
         where: {
-          ...filtrosDeuda,
+          ...filtrosDeudaSinCnae,
           ...(interlocutores && { interlocutor: { in: interlocutores } }),
         },
       });
     } else {
-      if (filtrosDeuda.cnae === "Residencial") {
+      if (cnaeResidencial === true) {
         deuda = await prisma.deudaTotal.findMany({
           where: {
             nombre: filtrosDeuda.nombre,
@@ -69,7 +82,7 @@ router.post("/getDeuda", async (req, res) => {
           },
         });
       }
-      if (filtrosDeuda.cnae === "Comercial") {
+      if (cnaeComercial === true) {
         deuda = await prisma.deudaTotal.findMany({
           where: {
             nombre: filtrosDeuda.nombre,
@@ -85,7 +98,7 @@ router.post("/getDeuda", async (req, res) => {
           },
         });
       }
-      if (filtrosDeuda.cnae === "Industrial") {
+      if (cnaeIndustrial === true) {
         deuda = await prisma.deudaTotal.findMany({
           where: {
             nombre: filtrosDeuda.nombre,
@@ -101,7 +114,7 @@ router.post("/getDeuda", async (req, res) => {
           },
         });
       }
-      if (filtrosDeuda.cnae === "NoFaturable") {
+      if (cnaeNoFaturable === true) {
         deuda = await prisma.deudaTotal.findMany({
           where: {
             nombre: filtrosDeuda.nombre,

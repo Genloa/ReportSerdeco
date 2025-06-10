@@ -109,6 +109,7 @@ function FormDeuda({ onSubmit, defaultValues, handleClose }) {
   };
 
   const onSubmitForm = (data) => {
+    console.log("Datos del formulario:", data);
     if (data.cedula.length > 0 && data.tipoCedula.length > 0) {
       const { tipoCedula, cedula, ...rest } = data;
       const dataConcatenada = {
@@ -285,20 +286,53 @@ function FormDeuda({ onSubmit, defaultValues, handleClose }) {
             <option value="Relleno">Relleno</option>
           </select>
         </div>
-        <div className="col-4">
-          <select
-            className={`form-select flex-grow-0 bg-light ${
-              errors.cnae ? "is-invalid" : ""
-            }`}
-            aria-label="cnae"
-            {...register("cnae")}
-          >
-            <option value="">Tipo de Usuario</option>
-            <option value="Residencial">Residencial</option>
-            <option value="Comercial">Comercial</option>
-            <option value="Industrial">Industrial</option>
-            <option value="NoFaturable">No facturable</option>
-          </select>
+        <div className="col-4 text-start">
+          <legend className="fs-5">Tipo de Usuario</legend>
+          <div className="form-check form-check-inline">
+            <input
+              className="form-check-input"
+              type="checkbox"
+              id="cnaeResidencial"
+              {...register("cnaeResidencial")}
+            />
+            <label className="form-check-label" htmlFor="cnaeResidencial">
+              Residencial
+            </label>
+          </div>
+
+          <div className="form-check form-check-inline">
+            <input
+              className="form-check-input"
+              type="checkbox"
+              id="cnaeComercial"
+              {...register("cnaeComercial")}
+            />
+            <label className="form-check-label" htmlFor="cnaeComercial">
+              Comercial
+            </label>
+          </div>
+          <div className="form-check form-check-inline">
+            <input
+              className="form-check-input"
+              type="checkbox"
+              id="cnaeIndustrial"
+              {...register("cnaeIndustrial")}
+            />
+            <label className="form-check-label" htmlFor="cnaeIndustrial">
+              Industrial
+            </label>
+          </div>
+          <div className="form-check form-check-inline">
+            <input
+              className="form-check-input"
+              type="checkbox"
+              id="cnaeNoFaturable"
+              {...register("cnaeNoFaturable")}
+            />
+            <label className="form-check-label" htmlFor="cnaeNoFaturable">
+              NoFaturable
+            </label>
+          </div>
         </div>
       </div>
 

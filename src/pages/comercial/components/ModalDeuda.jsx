@@ -4,7 +4,7 @@ import { exportToExcel } from "../../../func/pasarExcel";
 import ReactPaginate from "react-paginate";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faDownload } from "@fortawesome/free-solid-svg-icons";
-// import Table from "./Table";
+import Table from "./Table";
 
 export default function ModalDeuda({ show, handleClose, handleShowToast }) {
   const defaultValues = {
@@ -15,7 +15,10 @@ export default function ModalDeuda({ show, handleClose, handleShowToast }) {
     estado: null,
     municipio: null,
     servicio: "",
-    cnae: "",
+    cnaeResidencial: false,
+    cnaeComercial: false,
+    cnaeIndustrial: false,
+    cnaeNoFaturable: false,
   };
 
   const [selectedReporte, setSelectedReporte] = useState("");
@@ -23,6 +26,7 @@ export default function ModalDeuda({ show, handleClose, handleShowToast }) {
   const [progress, setProgress] = useState(0);
   const [resultados, setResultados] = useState([]);
   const [datos, setDatos] = useState("");
+  const [resumenDeuda, setResumenDeuda] = useState([]);
   // Estados para paginación
   const [currentPage, setCurrentPage] = useState(0);
   const resultadosPorPagina = 10;
@@ -120,6 +124,36 @@ export default function ModalDeuda({ show, handleClose, handleShowToast }) {
     }
     setProgress(100);
   };
+  const generaResumen = async (selected) => {
+    if (selected === "resumen_CNAE") {
+      const response = await fetch(`${endpoint}/getDeudaCnae`);
+      const data = await response.json();
+
+      setResumenDeuda(data); // Guardar datos del resumen CNAE
+      console.log("Resumen generado: Cenae", data);
+    }
+    if (selected === "resumen_estado") {
+      const response = await fetch(`${endpoint}/getDeudaEstado`);
+      const data = await response.json();
+
+      setResumenDeuda(data); // Guardar datos del resumen CNAE con precio 0
+      console.log("Resumen generado: Cenae Precio 0", data);
+    }
+    if (selected === "resumen_publicos") {
+      const response = await fetch(`${endpoint}/getDeudaCnaePublicos`);
+      const data = await response.json();
+
+      setResumenDeuda(data); // Guardar datos del resumen CNAE con precio 0
+      console.log("Resumen generado: Cenae Publicos", data);
+    }
+    if (selected === "resumen_privados") {
+      const response = await fetch(`${endpoint}/getDeudaCnaePrivados`);
+      const data = await response.json();
+
+      setResumenDeuda(data); // Guardar datos del resumen CNAE con precio 0
+      console.log("Resumen generado: Cenae Privados", data);
+    }
+  };
 
   return (
     <>
@@ -158,13 +192,32 @@ export default function ModalDeuda({ show, handleClose, handleShowToast }) {
                 >
                   <option value="">Seleccione</option>
                   <option value="especifica">Deuda Específica</option>
-                  <option value="resumen_general">Resumen General</option>
+                  <option value="resumen_CNAE">Resumen por CNAE</option>
+                  <option value="resumen_estado">Resumen por estado</option>
+                  <option value="resumen_privados">
+                    Resumen por usuarios privados
+                  </option>
+                  <option value="resumen_publicos">
+                    Resumen por usuarios publicos
+                  </option>
                   {/* Agrega más opciones según tus reportes */}
                 </select>
                 <label className="z-0" htmlFor="floatingConsultaType">
                   Reportes
                 </label>
               </div>
+              {selectedReporte != "especifica" &&
+                selectedReporte.length > 0 && (
+                  <div className="d-grid gap-2 d-md-flex justify-content-md-end me-3">
+                    <button
+                      className="btn btn-success"
+                      type="button"
+                      onClick={() => generaResumen(selectedReporte)}
+                    >
+                      Generar Resumen
+                    </button>
+                  </div>
+                )}
               {/* Botón para mostrar/ocultar el formulario si hay resultados */}
               {resultados && resultados.length > 0 && (
                 <div className="d-grid gap-2 d-md-flex justify-content-md-end">
@@ -269,6 +322,51 @@ export default function ModalDeuda({ show, handleClose, handleShowToast }) {
                   />
                 </>
               )}
+              {selectedReporte === "resumen_CNAE" &&
+                resumenDeuda.length > 0 && (
+                  <>
+                    <div className="table-responsive m-4">
+                      <Table
+                        data={resumenDeuda}
+                        nombre={"RESUMEN_DEUDA_CNAE.xlsx"}
+                      />
+                    </div>
+                  </>
+                )}
+              {selectedReporte === "resumen_estado" &&
+                resumenDeuda.length > 0 && (
+                  <>
+                    <div className="table-responsive m-4">
+                      <Table
+                        data={resumenDeuda}
+                        nombre={"RESUMEN_DEUDA_ESTADO.xlsx"}
+                      />
+                    </div>
+                  </>
+                )}
+
+              {selectedReporte === "resumen_publicos" &&
+                resumenDeuda.length > 0 && (
+                  <>
+                    <div className="table-responsive m-4">
+                      <Table
+                        data={resumenDeuda}
+                        nombre={"RESUMEN_DEUDA_PUBLICOS.xlsx"}
+                      />
+                    </div>
+                  </>
+                )}
+              {selectedReporte === "resumen_privados" &&
+                resumenDeuda.length > 0 && (
+                  <>
+                    <div className="table-responsive m-4">
+                      <Table
+                        data={resumenDeuda}
+                        nombre={"RESUMEN_DEUDA_PRIVADOS.xlsx"}
+                      />
+                    </div>
+                  </>
+                )}
             </div>
           </div>
         </div>

@@ -1,7 +1,7 @@
 import { z } from "zod";
 const tiposCedula = ["V", "E", "G", "J"];
 const servicios = ["Aseo", "Relleno"];
-const cnae = ["Residencil", "Comercial", "Industrial", "NoFaturable"];
+
 export const deudaSchema = z
   .object({
     interlocutor: z.string().optional(),
@@ -11,7 +11,10 @@ export const deudaSchema = z
     estado: z.string().optional().nullable(),
     municipio: z.string().optional().nullable(),
     servicio: z.enum(servicios).optional().nullable().or(z.literal("")),
-    cnae: z.enum(cnae).optional().nullable().or(z.literal("")),
+    cnaeResidencial: z.boolean().optional(),
+    cnaeComercial: z.boolean().optional(),
+    cnaeIndustrial: z.boolean().optional(),
+    cnaeNoFacturable: z.boolean().optional(),
   })
   .refine(
     (data) =>
@@ -22,8 +25,12 @@ export const deudaSchema = z
       !!data.estado ||
       !!data.municipio ||
       !!data.servicio ||
-      !!data.cnae || {
-        message: "Debes llenar al menos un campo para generar el reporte.",
-        path: ["estado"],
-      }
+      !!data.cnaeResidencial ||
+      !!data.cnaeComercial ||
+      !!data.cnaeIndustrial ||
+      !!data.cnaeNoFacturable,
+    {
+      message: "Debes llenar al menos un campo para generar el reporte.",
+      path: ["estado"],
+    }
   );
