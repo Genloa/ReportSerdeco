@@ -10,6 +10,7 @@ export default function Comercial() {
   const [showModalSigecom, setShowModalSigecom] = useState(false);
   const [showModalCatastro, setShowModalCatastro] = useState(false);
   const [showModalDeuda, setShowModalDeuda] = useState(false);
+  const [showModalRECG, setShowModalRECG] = useState(false);
   const [toastMessage, setToastMessage] = useState("");
   const [showToast, setShowToast] = useState(false);
 
@@ -22,6 +23,10 @@ export default function Comercial() {
   };
   const handleCloseModalDeuda = () => {
     setShowModalDeuda(false);
+  };
+
+  const handleCloseModalRECG = () => {
+    setShowModalRECG(false);
   };
   const handleShowToast = (message) => {
     setToastMessage(message);
@@ -88,6 +93,9 @@ export default function Comercial() {
           </div>
           <div className="col">
             <Card modalS={() => setShowModalDeuda(true)} reporte={"DEUDA"} />
+          </div>
+          <div className="col">
+            <Card modalS={() => setShowModalRECG(true)} reporte={"RECG"} />
           </div>
         </div>
       </div>

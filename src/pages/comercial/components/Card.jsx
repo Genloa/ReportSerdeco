@@ -1,6 +1,7 @@
 import {
   faFileInvoiceDollar,
   faIdCard,
+  faMoneyBillTransfer,
   faPlugCircleCheck,
   faRightToBracket,
 } from "@fortawesome/free-solid-svg-icons";
@@ -22,6 +23,9 @@ export default function Card({ modalS, reporte }) {
             )}
             {reporte === "DEUDA" && (
               <FontAwesomeIcon icon={faFileInvoiceDollar} className="fs-1" />
+            )}
+            {reporte === "RECG" && (
+              <FontAwesomeIcon icon={faMoneyBillTransfer} className="fs-1" />
             )}
           </div>
           <h5 className="card-title">{reporte}</h5>
