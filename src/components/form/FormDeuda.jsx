@@ -3,9 +3,9 @@ import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import Select from "react-select";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { catastroSchema } from "../../../validations/catastroSchema";
+import { deudaSchema } from "../../validations/deudaSchema";
 
-function FormCatastro({ onSubmit, defaultValues, handleClose }) {
+function FormDeuda({ onSubmit, defaultValues, handleClose }) {
   const [municipios, setMunicipios] = useState([]);
   const [interlocutores, setInterlocutores] = useState([]);
   const [estados, setEstados] = useState([]);
@@ -20,7 +20,7 @@ function FormCatastro({ onSubmit, defaultValues, handleClose }) {
   } = useForm({
     mode: "onChange",
     defaultValues,
-    resolver: zodResolver(catastroSchema),
+    resolver: zodResolver(deudaSchema),
   });
 
   useEffect(() => {
@@ -109,6 +109,7 @@ function FormCatastro({ onSubmit, defaultValues, handleClose }) {
   };
 
   const onSubmitForm = (data) => {
+    console.log("Datos del formulario:", data);
     if (data.cedula.length > 0 && data.tipoCedula.length > 0) {
       const { tipoCedula, cedula, ...rest } = data;
       const dataConcatenada = {
@@ -285,6 +286,54 @@ function FormCatastro({ onSubmit, defaultValues, handleClose }) {
             <option value="Relleno">Relleno</option>
           </select>
         </div>
+        <div className="col-4 text-start">
+          <legend className="fs-5">Tipo de Usuario</legend>
+          <div className="form-check form-check-inline">
+            <input
+              className="form-check-input"
+              type="checkbox"
+              id="cnaeResidencial"
+              {...register("cnaeResidencial")}
+            />
+            <label className="form-check-label" htmlFor="cnaeResidencial">
+              Residencial
+            </label>
+          </div>
+
+          <div className="form-check form-check-inline">
+            <input
+              className="form-check-input"
+              type="checkbox"
+              id="cnaeComercial"
+              {...register("cnaeComercial")}
+            />
+            <label className="form-check-label" htmlFor="cnaeComercial">
+              Comercial
+            </label>
+          </div>
+          <div className="form-check form-check-inline">
+            <input
+              className="form-check-input"
+              type="checkbox"
+              id="cnaeIndustrial"
+              {...register("cnaeIndustrial")}
+            />
+            <label className="form-check-label" htmlFor="cnaeIndustrial">
+              Industrial
+            </label>
+          </div>
+          <div className="form-check form-check-inline">
+            <input
+              className="form-check-input"
+              type="checkbox"
+              id="cnaeNoFaturable"
+              {...register("cnaeNoFaturable")}
+            />
+            <label className="form-check-label" htmlFor="cnaeNoFaturable">
+              NoFaturable
+            </label>
+          </div>
+        </div>
       </div>
 
       <div className="modal-footer">
@@ -304,10 +353,10 @@ function FormCatastro({ onSubmit, defaultValues, handleClose }) {
   );
 }
 
-FormCatastro.propTypes = {
+FormDeuda.propTypes = {
   onSubmit: PropTypes.func.isRequired,
   defaultValues: PropTypes.object.isRequired,
   handleClose: PropTypes.func.isRequired,
 };
 
-export default FormCatastro;
+export default FormDeuda;

@@ -1,5 +1,5 @@
-import { exportToExcel } from "../../../func/pasarExcel";
-import FormSigecom from "./FormSigecom";
+import { exportToExcel } from "../../func/pasarExcel";
+import FormSigecom from "../form/FormSigecom";
 
 export default function ModalSigecom({ show, handleClose, handleShowToast }) {
   const defaultValues = {
@@ -29,9 +29,13 @@ export default function ModalSigecom({ show, handleClose, handleShowToast }) {
         data.estadoCC,
         data.municipioCC,
         data.parroquiaCC,
-      ].filter(Boolean)
+      ]
+        .filter(Boolean)
         .join("_");
-      exportToExcel(result, `DATA_SIGECOM${fileNameParts ? "_" + fileNameParts : ""}.xlsx`);
+      exportToExcel(
+        result,
+        `DATA_SIGECOM${fileNameParts ? "_" + fileNameParts : ""}.xlsx`
+      );
       if (!result || result.length === 0) {
         handleShowToast("No se encontraron resultados");
         return;

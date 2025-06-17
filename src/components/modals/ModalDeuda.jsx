@@ -1,28 +1,24 @@
 import { useState } from "react";
-import FormDeuda from "./FormDeuda";
-import { exportToExcel } from "../../../func/pasarExcel";
+import FormDeuda from "../form/FormDeuda";
+import { exportToExcel } from "../../func/pasarExcel";
 import ReactPaginate from "react-paginate";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faDownload } from "@fortawesome/free-solid-svg-icons";
-import Table from "./Table";
-import FormRECG from "./FormRECG";
+import Table from "../Table";
 
-function FechaFormateada({ fechaISO }) {
-  const formatearFecha = (fechaISO) => {
-    const fecha = new Date(fechaISO);
-    const opciones = { day: "2-digit", month: "long", year: "numeric" };
-    return fecha.toLocaleDateString("es-VE", opciones);
-  };
-
-  return <p>{formatearFecha(fechaISO)}</p>;
-}
-
-export default function ModalRECG({ show, handleClose, handleShowToast }) {
+export default function ModalDeuda({ show, handleClose, handleShowToast }) {
   const defaultValues = {
-    interlocutor: null,
+    interlocutor: "",
+    cedula: "",
+    tipoCedula: "",
+    cuentaContrato: "",
     estado: null,
     municipio: null,
     servicio: null,
+    cnaeResidencial: false,
+    cnaeComercial: false,
+    cnaeIndustrial: false,
+    cnaeNoFaturable: false,
   };
 
   const [selectedReporte, setSelectedReporte] = useState("");
@@ -30,7 +26,7 @@ export default function ModalRECG({ show, handleClose, handleShowToast }) {
   const [progress, setProgress] = useState(0);
   const [resultados, setResultados] = useState([]);
   const [datos, setDatos] = useState("");
-  const [resumenRECG, setResumenRECG] = useState([]);
+  const [resumenDeuda, setResumenDeuda] = useState([]);
   // Estados para paginación
   const [currentPage, setCurrentPage] = useState(0);
   const resultadosPorPagina = 10;
@@ -58,7 +54,7 @@ export default function ModalRECG({ show, handleClose, handleShowToast }) {
     console.log("Datos enviados:", data);
     setLoading(true);
     try {
-      const response = await fetch(`${endpoint}/getRecg`, {
+      const response = await fetch(`${endpoint}/getDeuda`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -129,49 +125,33 @@ export default function ModalRECG({ show, handleClose, handleShowToast }) {
     setProgress(100);
   };
   const generaResumen = async (selected) => {
-    if (selected === "resumen_totales") {
-      try {
-        const response = await fetch(`${endpoint}/getRecgTotales`, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({ estatusComer: true }),
-        });
-        const result = await response.json();
-        console.log("Resultados de la consulta total:", result);
-        setResumenRECG(result);
-        if (!result || result.length === 0) {
-          handleShowToast("No se encontraron resultados");
-          return;
-        }
-        handleShowToast("Consulta realizada correctamente");
-      } catch (error) {
-        console.error("Error enviando datos:", error);
-        handleShowToast("Error al consultar");
-      }
+    if (selected === "resumen_CNAE") {
+      const response = await fetch(`${endpoint}/getDeudaCnae`);
+      const data = await response.json();
+
+      setResumenDeuda(data); // Guardar datos del resumen CNAE
+      console.log("Resumen generado: Cenae", data);
     }
-    if (selected === "resumen_operadoras") {
-      try {
-        const response = await fetch(`${endpoint}/getRecgTotalesOperadoras`, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({ estatusComer: true }),
-        });
-        const result = await response.json();
-        console.log("Resultados de la consulta total:", result);
-        setResumenRECG(result);
-        if (!result || result.length === 0) {
-          handleShowToast("No se encontraron resultados");
-          return;
-        }
-        handleShowToast("Consulta realizada correctamente");
-      } catch (error) {
-        console.error("Error enviando datos:", error);
-        handleShowToast("Error al consultar");
-      }
+    if (selected === "resumen_estado") {
+      const response = await fetch(`${endpoint}/getDeudaEstado`);
+      const data = await response.json();
+
+      setResumenDeuda(data); // Guardar datos del resumen CNAE con precio 0
+      console.log("Resumen generado: Cenae Precio 0", data);
+    }
+    if (selected === "resumen_publicos") {
+      const response = await fetch(`${endpoint}/getDeudaCnaePublicos`);
+      const data = await response.json();
+
+      setResumenDeuda(data); // Guardar datos del resumen CNAE con precio 0
+      console.log("Resumen generado: Cenae Publicos", data);
+    }
+    if (selected === "resumen_privados") {
+      const response = await fetch(`${endpoint}/getDeudaCnaePrivados`);
+      const data = await response.json();
+
+      setResumenDeuda(data); // Guardar datos del resumen CNAE con precio 0
+      console.log("Resumen generado: Cenae Privados", data);
     }
   };
 
@@ -179,7 +159,7 @@ export default function ModalRECG({ show, handleClose, handleShowToast }) {
     <>
       <div
         className={`modal fade ${show ? "show d-block" : "d-none"}`}
-        id="modalRECG"
+        id="modalDeuda"
         tabIndex="-1"
         data-bs-backdrop="static"
         data-bs-keyboard="false"
@@ -191,7 +171,7 @@ export default function ModalRECG({ show, handleClose, handleShowToast }) {
           <div className="modal-content">
             <div className="modal-header">
               <h5 className="modal-title" id="modalTitleId">
-                Reportes Control de Gestión RECG
+                Reportes Deuda
               </h5>
               <button
                 type="button"
@@ -211,10 +191,14 @@ export default function ModalRECG({ show, handleClose, handleShowToast }) {
                   onChange={handleReporteChange}
                 >
                   <option value="">Seleccione</option>
-                  <option value="especifica">RECG Específica</option>
-                  <option value="resumen_totales">Resumen Totales</option>
-                  <option value="resumen_operadoras">
-                    Resumen por Operadoras
+                  <option value="especifica">Deuda Específica</option>
+                  <option value="resumen_CNAE">Resumen por CNAE</option>
+                  <option value="resumen_estado">Resumen por estado</option>
+                  <option value="resumen_privados">
+                    Resumen por usuarios privados
+                  </option>
+                  <option value="resumen_publicos">
+                    Resumen por usuarios publicos
                   </option>
                   {/* Agrega más opciones según tus reportes */}
                 </select>
@@ -277,7 +261,7 @@ export default function ModalRECG({ show, handleClose, handleShowToast }) {
                 id="collapseFormDeuda"
               >
                 {selectedReporte === "especifica" && (
-                  <FormRECG
+                  <FormDeuda
                     onSubmit={onSubmit}
                     defaultValues={defaultValues}
                     handleClose={handleClose}
@@ -302,30 +286,22 @@ export default function ModalRECG({ show, handleClose, handleShowToast }) {
                       <thead>
                         <tr>
                           <th>Interlocutor</th>
-                          <th>Producto</th>
-                          <th>Cantidad</th>
+                          <th>Cuenta Contrato</th>
+                          <th>CNAE</th>
+                          <th>Cedula</th>
+                          <th>Nombre</th>
                           <th>Monto</th>
-                          <th>Iva</th>
-                          <th>Monto Plus</th>
-                          <th>Iva Plus</th>
-                          <th>Retención Iva</th>
-                          <th>Retención Iva Plus</th>
-                          <th>Pago Anticipo</th>
                         </tr>
                       </thead>
                       <tbody>
                         {displayResultados.map((item, idx) => (
                           <tr key={idx}>
                             <td>{item.interlocutor}</td>
-                            <td>{item.producto}</td>
-                            <td>{item.cantidad}</td>
-                            <td>{item.monto}</td>
-                            <td>{item.iva}</td>
-                            <td>{item.montoPlus}</td>
-                            <td>{item.ivaPlus}</td>
-                            <td>{item.retencionIva}</td>
-                            <td>{item.retencionIvaPlus}</td>
-                            <td>{item.pagoAnticipo}</td>
+                            <td>{item.cuentaContrato}</td>
+                            <td>{item.cnae}</td>
+                            <td>{item.cedula}</td>
+                            <td>{item.nombre}</td>
+                            <td>{item.total}</td>
                           </tr>
                         ))}
                       </tbody>
@@ -346,35 +322,46 @@ export default function ModalRECG({ show, handleClose, handleShowToast }) {
                   />
                 </>
               )}
-              {selectedReporte === "resumen_totales" &&
-                resumenRECG.length > 0 && (
+              {selectedReporte === "resumen_CNAE" &&
+                resumenDeuda.length > 0 && (
                   <>
                     <div className="table-responsive m-4">
                       <Table
-                        data={resumenRECG}
-                        nombre={"RESUMEN_RECG_TOTALES.xlsx"}
+                        data={resumenDeuda}
+                        nombre={"RESUMEN_DEUDA_CNAE.xlsx"}
                       />
                     </div>
                   </>
                 )}
-              {selectedReporte === "resumen_operadoras" &&
-                resumenRECG.length > 0 && (
+              {selectedReporte === "resumen_estado" &&
+                resumenDeuda.length > 0 && (
                   <>
                     <div className="table-responsive m-4">
                       <Table
-                        data={resumenRECG}
-                        nombre={"RESUMEN_RECG_OPERADORA.xlsx"}
+                        data={resumenDeuda}
+                        nombre={"RESUMEN_DEUDA_ESTADO.xlsx"}
                       />
                     </div>
                   </>
                 )}
 
-              {selectedReporte === "resumen_privados" &&
-                resumenRECG.length > 0 && (
+              {selectedReporte === "resumen_publicos" &&
+                resumenDeuda.length > 0 && (
                   <>
                     <div className="table-responsive m-4">
                       <Table
-                        data={resumenRECG}
+                        data={resumenDeuda}
+                        nombre={"RESUMEN_DEUDA_PUBLICOS.xlsx"}
+                      />
+                    </div>
+                  </>
+                )}
+              {selectedReporte === "resumen_privados" &&
+                resumenDeuda.length > 0 && (
+                  <>
+                    <div className="table-responsive m-4">
+                      <Table
+                        data={resumenDeuda}
                         nombre={"RESUMEN_DEUDA_PRIVADOS.xlsx"}
                       />
                     </div>

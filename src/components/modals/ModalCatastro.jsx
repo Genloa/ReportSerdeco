@@ -1,12 +1,12 @@
 import { useState } from "react";
-import FormDeuda from "./FormDeuda";
-import { exportToExcel } from "../../../func/pasarExcel";
+import FormCatastro from "../form/FormCatastro";
+import { exportToExcel } from "../../func/pasarExcel";
 import ReactPaginate from "react-paginate";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faDownload } from "@fortawesome/free-solid-svg-icons";
-import Table from "./Table";
+import Table from "../Table";
 
-export default function ModalDeuda({ show, handleClose, handleShowToast }) {
+export default function ModalCatastro({ show, handleClose, handleShowToast }) {
   const defaultValues = {
     interlocutor: "",
     cedula: "",
@@ -14,24 +14,19 @@ export default function ModalDeuda({ show, handleClose, handleShowToast }) {
     cuentaContrato: "",
     estado: null,
     municipio: null,
-    servicio: null,
-    cnaeResidencial: false,
-    cnaeComercial: false,
-    cnaeIndustrial: false,
-    cnaeNoFaturable: false,
+    servicio: "",
   };
 
-  const [selectedReporte, setSelectedReporte] = useState("");
+  const [selectedReporte, setSelectedConsulta] = useState("");
   const [loading, setLoading] = useState(false);
   const [progress, setProgress] = useState(0);
   const [resultados, setResultados] = useState([]);
   const [datos, setDatos] = useState("");
-  const [resumenDeuda, setResumenDeuda] = useState([]);
+  const [resumenCnae, setResumenCnae] = useState([]);
   // Estados para paginación
   const [currentPage, setCurrentPage] = useState(0);
-  const resultadosPorPagina = 10;
-  const endpoint = "http://localhost:3001/api";
-
+  const resultadosPorPagina = 10; // Puedes ajustar este valor
+  const enpoint = "http://localhost:3001/api";
   // Lógica de paginación
   const pagesVisited = currentPage * resultadosPorPagina;
   const displayResultados = resultados.slice(
@@ -45,26 +40,29 @@ export default function ModalDeuda({ show, handleClose, handleShowToast }) {
   };
 
   const handleReporteChange = (event) => {
-    setSelectedReporte(event.target.value);
+    setSelectedConsulta(event.target.value);
     setResultados([]);
-    setCurrentPage(0);
+    setResumenCnae([]); // Limpia el resumenCnae al cambiar de reporte
+    setCurrentPage(0); // Reinicia la página al cambiar de reporte
   };
 
   const onSubmit = async (data) => {
     console.log("Datos enviados:", data);
     setLoading(true);
+
     try {
-      const response = await fetch(`${endpoint}/getDeuda`, {
+      const response = await fetch(`${enpoint}/getCatastro`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
         body: JSON.stringify(data),
       });
+
       const result = await response.json();
-      console.log("Resultados de la consulta:", result);
-      setResultados(result);
-      setDatos(data);
+
+      setResultados(result); // Guardar resultados para mostrar en tabla
+      setDatos(data); // Guardar datos enviados para exportar
       if (!result || result.length === 0) {
         handleShowToast("No se encontraron resultados");
         setLoading(false);
@@ -72,6 +70,9 @@ export default function ModalDeuda({ show, handleClose, handleShowToast }) {
         return;
       }
       handleShowToast("Consulta realizada correctamente");
+      // No cierres el modal ni limpies el form aquí para que se vea la tabla
+      // handleClose();
+      // resetForm(defaultValues);
     } catch (error) {
       console.error("Error enviando datos:", error);
       handleShowToast("Error al consultar");
@@ -79,7 +80,7 @@ export default function ModalDeuda({ show, handleClose, handleShowToast }) {
       setTimeout(() => {
         setLoading(false);
         setProgress(0);
-      }, 1000);
+      }, 1000); // Oculta la barra después de 1s
     }
   };
 
@@ -103,7 +104,7 @@ export default function ModalDeuda({ show, handleClose, handleShowToast }) {
         ]
           .filter(Boolean)
           .join("_");
-        exportToExcel(items, `DEUDA_${fileNameParts}.xlsx`);
+        exportToExcel(items, `CATASTRO_${fileNameParts}.xlsx`);
       });
       setProgress(60); // Simula progreso
     } else {
@@ -118,40 +119,27 @@ export default function ModalDeuda({ show, handleClose, handleShowToast }) {
         .join("_");
       exportToExcel(
         result,
-        `DEUDA${fileNameParts ? "_" + fileNameParts : ""}.xlsx`
+        `CATASTRO${fileNameParts ? "_" + fileNameParts : ""}.xlsx`
       );
       setProgress(60); // Simula progreso
     }
     setProgress(100);
   };
+
   const generaResumen = async (selected) => {
-    if (selected === "resumen_CNAE") {
-      const response = await fetch(`${endpoint}/getDeudaCnae`);
+    if (selected === "resumen_cnae") {
+      const response = await fetch(`${enpoint}/getCatastroCnae`);
       const data = await response.json();
 
-      setResumenDeuda(data); // Guardar datos del resumen CNAE
+      setResumenCnae(data); // Guardar datos del resumen CNAE
       console.log("Resumen generado: Cenae", data);
     }
-    if (selected === "resumen_estado") {
-      const response = await fetch(`${endpoint}/getDeudaEstado`);
+    if (selected === "resumen_cnae_Precio0") {
+      const response = await fetch(`${enpoint}/getCatastroCnaePrecio`);
       const data = await response.json();
 
-      setResumenDeuda(data); // Guardar datos del resumen CNAE con precio 0
+      setResumenCnae(data); // Guardar datos del resumen CNAE con precio 0
       console.log("Resumen generado: Cenae Precio 0", data);
-    }
-    if (selected === "resumen_publicos") {
-      const response = await fetch(`${endpoint}/getDeudaCnaePublicos`);
-      const data = await response.json();
-
-      setResumenDeuda(data); // Guardar datos del resumen CNAE con precio 0
-      console.log("Resumen generado: Cenae Publicos", data);
-    }
-    if (selected === "resumen_privados") {
-      const response = await fetch(`${endpoint}/getDeudaCnaePrivados`);
-      const data = await response.json();
-
-      setResumenDeuda(data); // Guardar datos del resumen CNAE con precio 0
-      console.log("Resumen generado: Cenae Privados", data);
     }
   };
 
@@ -159,7 +147,7 @@ export default function ModalDeuda({ show, handleClose, handleShowToast }) {
     <>
       <div
         className={`modal fade ${show ? "show d-block" : "d-none"}`}
-        id="modalDeuda"
+        id="modalCatastro"
         tabIndex="-1"
         data-bs-backdrop="static"
         data-bs-keyboard="false"
@@ -171,7 +159,7 @@ export default function ModalDeuda({ show, handleClose, handleShowToast }) {
           <div className="modal-content">
             <div className="modal-header">
               <h5 className="modal-title" id="modalTitleId">
-                Reportes Deuda
+                Reportes Catastro
               </h5>
               <button
                 type="button"
@@ -191,21 +179,17 @@ export default function ModalDeuda({ show, handleClose, handleShowToast }) {
                   onChange={handleReporteChange}
                 >
                   <option value="">Seleccione</option>
-                  <option value="especifica">Deuda Específica</option>
-                  <option value="resumen_CNAE">Resumen por CNAE</option>
-                  <option value="resumen_estado">Resumen por estado</option>
-                  <option value="resumen_privados">
-                    Resumen por usuarios privados
+                  <option value="especifica">Catastro Especifica</option>
+                  <option value="resumen_cnae">Resumen por CNEA</option>
+                  <option value="resumen_cnae_Precio0">
+                    Resumen por CNAE y precio 0
                   </option>
-                  <option value="resumen_publicos">
-                    Resumen por usuarios publicos
-                  </option>
-                  {/* Agrega más opciones según tus reportes */}
                 </select>
                 <label className="z-0" htmlFor="floatingConsultaType">
                   Reportes
                 </label>
               </div>
+
               {selectedReporte != "especifica" &&
                 selectedReporte.length > 0 && (
                   <div className="d-grid gap-2 d-md-flex justify-content-md-end me-3">
@@ -218,6 +202,7 @@ export default function ModalDeuda({ show, handleClose, handleShowToast }) {
                     </button>
                   </div>
                 )}
+
               {/* Botón para mostrar/ocultar el formulario si hay resultados */}
               {resultados && resultados.length > 0 && (
                 <div className="d-grid gap-2 d-md-flex justify-content-md-end">
@@ -225,9 +210,9 @@ export default function ModalDeuda({ show, handleClose, handleShowToast }) {
                     className="btn btn-success"
                     type="button"
                     data-bs-toggle="collapse"
-                    data-bs-target="#collapseFormDeuda"
+                    data-bs-target="#collapseFormCatastro"
                     aria-expanded={resultados.length === 0 ? "true" : "false"}
-                    aria-controls="collapseFormDeuda"
+                    aria-controls="collapseFormCatastro"
                   >
                     {resultados.length === 0
                       ? "Ocultar formulario"
@@ -258,10 +243,10 @@ export default function ModalDeuda({ show, handleClose, handleShowToast }) {
               {/* Formulario dentro del collapse */}
               <div
                 className={`collapse${resultados.length === 0 ? " show" : ""}`}
-                id="collapseFormDeuda"
+                id="collapseFormCatastro"
               >
                 {selectedReporte === "especifica" && (
-                  <FormDeuda
+                  <FormCatastro
                     onSubmit={onSubmit}
                     defaultValues={defaultValues}
                     handleClose={handleClose}
@@ -287,10 +272,10 @@ export default function ModalDeuda({ show, handleClose, handleShowToast }) {
                         <tr>
                           <th>Interlocutor</th>
                           <th>Cuenta Contrato</th>
-                          <th>CNAE</th>
+                          <th>Nombre Usuario</th>
                           <th>Cedula</th>
-                          <th>Nombre</th>
-                          <th>Monto</th>
+                          <th>CNAE</th>
+                          <th>Tarifa</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -298,10 +283,10 @@ export default function ModalDeuda({ show, handleClose, handleShowToast }) {
                           <tr key={idx}>
                             <td>{item.interlocutor}</td>
                             <td>{item.cuentaContrato}</td>
-                            <td>{item.cnae}</td>
-                            <td>{item.cedula}</td>
                             <td>{item.nombre}</td>
-                            <td>{item.total}</td>
+                            <td>{item.cedula}</td>
+                            <td>{item.cnae}</td>
+                            <td>{item.tarifa}</td>
                           </tr>
                         ))}
                       </tbody>
@@ -322,47 +307,23 @@ export default function ModalDeuda({ show, handleClose, handleShowToast }) {
                   />
                 </>
               )}
-              {selectedReporte === "resumen_CNAE" &&
-                resumenDeuda.length > 0 && (
-                  <>
-                    <div className="table-responsive m-4">
-                      <Table
-                        data={resumenDeuda}
-                        nombre={"RESUMEN_DEUDA_CNAE.xlsx"}
-                      />
-                    </div>
-                  </>
-                )}
-              {selectedReporte === "resumen_estado" &&
-                resumenDeuda.length > 0 && (
-                  <>
-                    <div className="table-responsive m-4">
-                      <Table
-                        data={resumenDeuda}
-                        nombre={"RESUMEN_DEUDA_ESTADO.xlsx"}
-                      />
-                    </div>
-                  </>
-                )}
 
-              {selectedReporte === "resumen_publicos" &&
-                resumenDeuda.length > 0 && (
+              {/* Tabla de resumen CNAE */}
+
+              {selectedReporte === "resumen_cnae" && resumenCnae.length > 0 && (
+                <>
+                  <div className="table-responsive m-4">
+                    <Table data={resumenCnae} nombre={"RESUMEN_CNAE.xlsx"} />
+                  </div>
+                </>
+              )}
+              {selectedReporte === "resumen_cnae_Precio0" &&
+                resumenCnae.length > 0 && (
                   <>
                     <div className="table-responsive m-4">
                       <Table
-                        data={resumenDeuda}
-                        nombre={"RESUMEN_DEUDA_PUBLICOS.xlsx"}
-                      />
-                    </div>
-                  </>
-                )}
-              {selectedReporte === "resumen_privados" &&
-                resumenDeuda.length > 0 && (
-                  <>
-                    <div className="table-responsive m-4">
-                      <Table
-                        data={resumenDeuda}
-                        nombre={"RESUMEN_DEUDA_PRIVADOS.xlsx"}
+                        data={resumenCnae}
+                        nombre={"RESUMEN_CNAE_PRECIO0.xlsx"}
                       />
                     </div>
                   </>

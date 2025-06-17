@@ -3,9 +3,9 @@ import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import Select from "react-select";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { deudaSchema } from "../../../validations/deudaSchema";
+import { recgSchema } from "../../validations/recgSchema";
 
-function FormDeuda({ onSubmit, defaultValues, handleClose }) {
+function FormRECG({ onSubmit, defaultValues, handleClose }) {
   const [municipios, setMunicipios] = useState([]);
   const [interlocutores, setInterlocutores] = useState([]);
   const [estados, setEstados] = useState([]);
@@ -15,12 +15,13 @@ function FormDeuda({ onSubmit, defaultValues, handleClose }) {
     handleSubmit,
     control,
     setValue,
-    formState: { errors, dirtyFields },
+    formState: { errors },
     reset,
+    watch,
   } = useForm({
     mode: "onChange",
     defaultValues,
-    resolver: zodResolver(deudaSchema),
+    resolver: zodResolver(recgSchema),
   });
 
   useEffect(() => {
@@ -83,13 +84,11 @@ function FormDeuda({ onSubmit, defaultValues, handleClose }) {
   };
 
   // Opciones para selects
+  const estadoSeleccionado = watch("estado");
   const estadoOptions = estados;
   const interlocutorOptions = interlocutores;
   const municipioOptions = municipios
-    .filter(
-      (mun) =>
-        !control._formValues.estado || mun.estado === control._formValues.estado
-    )
+    .filter((mun) => !estadoSeleccionado || mun.estado === estadoSeleccionado)
     .reduce((acc, mun) => {
       if (!acc.some((item) => item.municipio === mun.municipio)) {
         acc.push(mun);
@@ -101,80 +100,17 @@ function FormDeuda({ onSubmit, defaultValues, handleClose }) {
       label: mun.municipio,
     }));
 
-  const getInputClassName = (fieldName) => {
-    if (!dirtyFields[fieldName]) {
-      return "form-control";
-    }
-    return `form-control ${errors[fieldName] ? "is-invalid" : "is-valid"}`;
-  };
-
   const onSubmitForm = (data) => {
     console.log("Datos del formulario:", data);
-    if (data.cedula.length > 0 && data.tipoCedula.length > 0) {
-      const { tipoCedula, cedula, ...rest } = data;
-      const dataConcatenada = {
-        ...rest,
-        cedula: `${tipoCedula || ""}-${cedula || ""}`,
-      };
 
-      onSubmit(dataConcatenada, reset);
-    } else {
-      onSubmit(data, reset);
-    }
+    onSubmit(data, reset);
   };
 
   return (
     <form className="row g-3" onSubmit={handleSubmit(onSubmitForm)}>
       <div className="row g-3">
-        <div className="col-4">
-          <div className="form-floating">
-            <input
-              type="text"
-              id="cuentaContrato"
-              className={getInputClassName("cuentaContrato")}
-              placeholder="cuentaContrato"
-              aria-label="cuentaContrato"
-              {...register("cuentaContrato")}
-            />
-            <label htmlFor="cuentaContrato">Cuenta Contrato</label>
-            {errors.cuentaContrato?.message && (
-              <div className="invalid-feedback">
-                {errors.cuentaContrato?.message}
-              </div>
-            )}
-          </div>
-        </div>
-        <div className="col-4">
-          <div className="input-group ">
-            <select
-              className={`form-select flex-grow-0 bg-light ${
-                errors.tipocedula ? "is-invalid" : ""
-              }`}
-              style={{ width: "80px" }}
-              aria-label="Tipo de cedula"
-              {...register("tipoCedula")}
-            >
-              <option value="">Tipo</option>
-              <option value="V">V</option>
-              <option value="E">E</option>
-            </select>
-            <input
-              type="text"
-              id="cedula"
-              className={getInputClassName("cedula")}
-              placeholder="cedula"
-              aria-label="cedula"
-              {...register("cedula")}
-            />
-            <label htmlFor="cedula"></label>
-            {errors.cedula?.message && (
-              <div className="invalid-feedback">{errors.cedula?.message}</div>
-            )}
-          </div>
-        </div>
-
         {/* Select Estado */}
-        <div className="col-4">
+        <div className="col-3">
           <Controller
             control={control}
             name="interlocutor"
@@ -262,7 +198,7 @@ function FormDeuda({ onSubmit, defaultValues, handleClose }) {
                       selectedOption ? selectedOption.value : null
                     );
                   }}
-                  isDisabled={!control._formValues.estado}
+                  isDisabled={!estadoSeleccionado}
                 />
                 {errors.municipio && (
                   <div className="invalid-feedback d-block">
@@ -273,7 +209,7 @@ function FormDeuda({ onSubmit, defaultValues, handleClose }) {
             )}
           />
         </div>
-        <div className="col-4">
+        <div className="col-3">
           <select
             className={`form-select flex-grow-0 bg-light ${
               errors.servicio ? "is-invalid" : ""
@@ -285,54 +221,6 @@ function FormDeuda({ onSubmit, defaultValues, handleClose }) {
             <option value="Aseo">Aseo</option>
             <option value="Relleno">Relleno</option>
           </select>
-        </div>
-        <div className="col-4 text-start">
-          <legend className="fs-5">Tipo de Usuario</legend>
-          <div className="form-check form-check-inline">
-            <input
-              className="form-check-input"
-              type="checkbox"
-              id="cnaeResidencial"
-              {...register("cnaeResidencial")}
-            />
-            <label className="form-check-label" htmlFor="cnaeResidencial">
-              Residencial
-            </label>
-          </div>
-
-          <div className="form-check form-check-inline">
-            <input
-              className="form-check-input"
-              type="checkbox"
-              id="cnaeComercial"
-              {...register("cnaeComercial")}
-            />
-            <label className="form-check-label" htmlFor="cnaeComercial">
-              Comercial
-            </label>
-          </div>
-          <div className="form-check form-check-inline">
-            <input
-              className="form-check-input"
-              type="checkbox"
-              id="cnaeIndustrial"
-              {...register("cnaeIndustrial")}
-            />
-            <label className="form-check-label" htmlFor="cnaeIndustrial">
-              Industrial
-            </label>
-          </div>
-          <div className="form-check form-check-inline">
-            <input
-              className="form-check-input"
-              type="checkbox"
-              id="cnaeNoFaturable"
-              {...register("cnaeNoFaturable")}
-            />
-            <label className="form-check-label" htmlFor="cnaeNoFaturable">
-              NoFaturable
-            </label>
-          </div>
         </div>
       </div>
 
@@ -353,10 +241,10 @@ function FormDeuda({ onSubmit, defaultValues, handleClose }) {
   );
 }
 
-FormDeuda.propTypes = {
+FormRECG.propTypes = {
   onSubmit: PropTypes.func.isRequired,
   defaultValues: PropTypes.object.isRequired,
   handleClose: PropTypes.func.isRequired,
 };
 
-export default FormDeuda;
+export default FormRECG;

@@ -1,32 +1,40 @@
 import { useState } from "react";
-import FormCatastro from "./FormCatastro";
-import { exportToExcel } from "../../../func/pasarExcel";
+import { exportToExcel } from "../../func/pasarExcel";
 import ReactPaginate from "react-paginate";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faDownload } from "@fortawesome/free-solid-svg-icons";
-import Table from "./Table";
+import Table from "../Table";
+import FormRECG from "../form/FormRECG";
 
-export default function ModalCatastro({ show, handleClose, handleShowToast }) {
-  const defaultValues = {
-    interlocutor: "",
-    cedula: "",
-    tipoCedula: "",
-    cuentaContrato: "",
-    estado: null,
-    municipio: null,
-    servicio: "",
+function FechaFormateada({ fechaISO }) {
+  const formatearFecha = (fechaISO) => {
+    const fecha = new Date(fechaISO);
+    const opciones = { day: "2-digit", month: "long", year: "numeric" };
+    return fecha.toLocaleDateString("es-VE", opciones);
   };
 
-  const [selectedReporte, setSelectedConsulta] = useState("");
+  return <p>{formatearFecha(fechaISO)}</p>;
+}
+
+export default function ModalRECG({ show, handleClose, handleShowToast }) {
+  const defaultValues = {
+    interlocutor: null,
+    estado: null,
+    municipio: null,
+    servicio: null,
+  };
+
+  const [selectedReporte, setSelectedReporte] = useState("");
   const [loading, setLoading] = useState(false);
   const [progress, setProgress] = useState(0);
   const [resultados, setResultados] = useState([]);
   const [datos, setDatos] = useState("");
-  const [resumenCnae, setResumenCnae] = useState([]);
+  const [resumenRECG, setResumenRECG] = useState([]);
   // Estados para paginación
   const [currentPage, setCurrentPage] = useState(0);
-  const resultadosPorPagina = 10; // Puedes ajustar este valor
-  const enpoint = "http://localhost:3001/api";
+  const resultadosPorPagina = 10;
+  const endpoint = "http://localhost:3001/api";
+
   // Lógica de paginación
   const pagesVisited = currentPage * resultadosPorPagina;
   const displayResultados = resultados.slice(
@@ -40,29 +48,26 @@ export default function ModalCatastro({ show, handleClose, handleShowToast }) {
   };
 
   const handleReporteChange = (event) => {
-    setSelectedConsulta(event.target.value);
+    setSelectedReporte(event.target.value);
     setResultados([]);
-    setResumenCnae([]); // Limpia el resumenCnae al cambiar de reporte
-    setCurrentPage(0); // Reinicia la página al cambiar de reporte
+    setCurrentPage(0);
   };
 
   const onSubmit = async (data) => {
     console.log("Datos enviados:", data);
     setLoading(true);
-
     try {
-      const response = await fetch(`${enpoint}/getCatastro`, {
+      const response = await fetch(`${endpoint}/getRecg`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
         body: JSON.stringify(data),
       });
-
       const result = await response.json();
-
-      setResultados(result); // Guardar resultados para mostrar en tabla
-      setDatos(data); // Guardar datos enviados para exportar
+      console.log("Resultados de la consulta:", result);
+      setResultados(result);
+      setDatos(data);
       if (!result || result.length === 0) {
         handleShowToast("No se encontraron resultados");
         setLoading(false);
@@ -70,9 +75,6 @@ export default function ModalCatastro({ show, handleClose, handleShowToast }) {
         return;
       }
       handleShowToast("Consulta realizada correctamente");
-      // No cierres el modal ni limpies el form aquí para que se vea la tabla
-      // handleClose();
-      // resetForm(defaultValues);
     } catch (error) {
       console.error("Error enviando datos:", error);
       handleShowToast("Error al consultar");
@@ -80,7 +82,7 @@ export default function ModalCatastro({ show, handleClose, handleShowToast }) {
       setTimeout(() => {
         setLoading(false);
         setProgress(0);
-      }, 1000); // Oculta la barra después de 1s
+      }, 1000);
     }
   };
 
@@ -104,7 +106,7 @@ export default function ModalCatastro({ show, handleClose, handleShowToast }) {
         ]
           .filter(Boolean)
           .join("_");
-        exportToExcel(items, `CATASTRO_${fileNameParts}.xlsx`);
+        exportToExcel(items, `DEUDA_${fileNameParts}.xlsx`);
       });
       setProgress(60); // Simula progreso
     } else {
@@ -119,27 +121,56 @@ export default function ModalCatastro({ show, handleClose, handleShowToast }) {
         .join("_");
       exportToExcel(
         result,
-        `CATASTRO${fileNameParts ? "_" + fileNameParts : ""}.xlsx`
+        `DEUDA${fileNameParts ? "_" + fileNameParts : ""}.xlsx`
       );
       setProgress(60); // Simula progreso
     }
     setProgress(100);
   };
-
   const generaResumen = async (selected) => {
-    if (selected === "resumen_cnae") {
-      const response = await fetch(`${enpoint}/getCatastroCnae`);
-      const data = await response.json();
-
-      setResumenCnae(data); // Guardar datos del resumen CNAE
-      console.log("Resumen generado: Cenae", data);
+    if (selected === "resumen_totales") {
+      try {
+        const response = await fetch(`${endpoint}/getRecgTotales`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ estatusComer: true }),
+        });
+        const result = await response.json();
+        console.log("Resultados de la consulta total:", result);
+        setResumenRECG(result);
+        if (!result || result.length === 0) {
+          handleShowToast("No se encontraron resultados");
+          return;
+        }
+        handleShowToast("Consulta realizada correctamente");
+      } catch (error) {
+        console.error("Error enviando datos:", error);
+        handleShowToast("Error al consultar");
+      }
     }
-    if (selected === "resumen_cnae_Precio0") {
-      const response = await fetch(`${enpoint}/getCatastroCnaePrecio`);
-      const data = await response.json();
-
-      setResumenCnae(data); // Guardar datos del resumen CNAE con precio 0
-      console.log("Resumen generado: Cenae Precio 0", data);
+    if (selected === "resumen_operadoras") {
+      try {
+        const response = await fetch(`${endpoint}/getRecgTotalesOperadoras`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ estatusComer: true }),
+        });
+        const result = await response.json();
+        console.log("Resultados de la consulta total:", result);
+        setResumenRECG(result);
+        if (!result || result.length === 0) {
+          handleShowToast("No se encontraron resultados");
+          return;
+        }
+        handleShowToast("Consulta realizada correctamente");
+      } catch (error) {
+        console.error("Error enviando datos:", error);
+        handleShowToast("Error al consultar");
+      }
     }
   };
 
@@ -147,7 +178,7 @@ export default function ModalCatastro({ show, handleClose, handleShowToast }) {
     <>
       <div
         className={`modal fade ${show ? "show d-block" : "d-none"}`}
-        id="modalCatastro"
+        id="modalRECG"
         tabIndex="-1"
         data-bs-backdrop="static"
         data-bs-keyboard="false"
@@ -159,7 +190,7 @@ export default function ModalCatastro({ show, handleClose, handleShowToast }) {
           <div className="modal-content">
             <div className="modal-header">
               <h5 className="modal-title" id="modalTitleId">
-                Reportes Catastro
+                Reportes Control de Gestión RECG
               </h5>
               <button
                 type="button"
@@ -179,17 +210,17 @@ export default function ModalCatastro({ show, handleClose, handleShowToast }) {
                   onChange={handleReporteChange}
                 >
                   <option value="">Seleccione</option>
-                  <option value="especifica">Catastro Especifica</option>
-                  <option value="resumen_cnae">Resumen por CNEA</option>
-                  <option value="resumen_cnae_Precio0">
-                    Resumen por CNAE y precio 0
+                  <option value="especifica">RECG Específica</option>
+                  <option value="resumen_totales">Resumen Totales</option>
+                  <option value="resumen_operadoras">
+                    Resumen por Operadoras
                   </option>
+                  {/* Agrega más opciones según tus reportes */}
                 </select>
                 <label className="z-0" htmlFor="floatingConsultaType">
                   Reportes
                 </label>
               </div>
-
               {selectedReporte != "especifica" &&
                 selectedReporte.length > 0 && (
                   <div className="d-grid gap-2 d-md-flex justify-content-md-end me-3">
@@ -202,7 +233,6 @@ export default function ModalCatastro({ show, handleClose, handleShowToast }) {
                     </button>
                   </div>
                 )}
-
               {/* Botón para mostrar/ocultar el formulario si hay resultados */}
               {resultados && resultados.length > 0 && (
                 <div className="d-grid gap-2 d-md-flex justify-content-md-end">
@@ -210,9 +240,9 @@ export default function ModalCatastro({ show, handleClose, handleShowToast }) {
                     className="btn btn-success"
                     type="button"
                     data-bs-toggle="collapse"
-                    data-bs-target="#collapseFormCatastro"
+                    data-bs-target="#collapseFormDeuda"
                     aria-expanded={resultados.length === 0 ? "true" : "false"}
-                    aria-controls="collapseFormCatastro"
+                    aria-controls="collapseFormDeuda"
                   >
                     {resultados.length === 0
                       ? "Ocultar formulario"
@@ -243,10 +273,10 @@ export default function ModalCatastro({ show, handleClose, handleShowToast }) {
               {/* Formulario dentro del collapse */}
               <div
                 className={`collapse${resultados.length === 0 ? " show" : ""}`}
-                id="collapseFormCatastro"
+                id="collapseFormDeuda"
               >
                 {selectedReporte === "especifica" && (
-                  <FormCatastro
+                  <FormRECG
                     onSubmit={onSubmit}
                     defaultValues={defaultValues}
                     handleClose={handleClose}
@@ -271,22 +301,30 @@ export default function ModalCatastro({ show, handleClose, handleShowToast }) {
                       <thead>
                         <tr>
                           <th>Interlocutor</th>
-                          <th>Cuenta Contrato</th>
-                          <th>Nombre Usuario</th>
-                          <th>Cedula</th>
-                          <th>CNAE</th>
-                          <th>Tarifa</th>
+                          <th>Producto</th>
+                          <th>Cantidad</th>
+                          <th>Monto</th>
+                          <th>Iva</th>
+                          <th>Monto Plus</th>
+                          <th>Iva Plus</th>
+                          <th>Retención Iva</th>
+                          <th>Retención Iva Plus</th>
+                          <th>Pago Anticipo</th>
                         </tr>
                       </thead>
                       <tbody>
                         {displayResultados.map((item, idx) => (
                           <tr key={idx}>
                             <td>{item.interlocutor}</td>
-                            <td>{item.cuentaContrato}</td>
-                            <td>{item.nombre}</td>
-                            <td>{item.cedula}</td>
-                            <td>{item.cnae}</td>
-                            <td>{item.tarifa}</td>
+                            <td>{item.producto}</td>
+                            <td>{item.cantidad}</td>
+                            <td>{item.monto}</td>
+                            <td>{item.iva}</td>
+                            <td>{item.montoPlus}</td>
+                            <td>{item.ivaPlus}</td>
+                            <td>{item.retencionIva}</td>
+                            <td>{item.retencionIvaPlus}</td>
+                            <td>{item.pagoAnticipo}</td>
                           </tr>
                         ))}
                       </tbody>
@@ -307,23 +345,36 @@ export default function ModalCatastro({ show, handleClose, handleShowToast }) {
                   />
                 </>
               )}
-
-              {/* Tabla de resumen CNAE */}
-
-              {selectedReporte === "resumen_cnae" && resumenCnae.length > 0 && (
-                <>
-                  <div className="table-responsive m-4">
-                    <Table data={resumenCnae} nombre={"RESUMEN_CNAE.xlsx"} />
-                  </div>
-                </>
-              )}
-              {selectedReporte === "resumen_cnae_Precio0" &&
-                resumenCnae.length > 0 && (
+              {selectedReporte === "resumen_totales" &&
+                resumenRECG.length > 0 && (
                   <>
                     <div className="table-responsive m-4">
                       <Table
-                        data={resumenCnae}
-                        nombre={"RESUMEN_CNAE_PRECIO0.xlsx"}
+                        data={resumenRECG}
+                        nombre={"RESUMEN_RECG_TOTALES.xlsx"}
+                      />
+                    </div>
+                  </>
+                )}
+              {selectedReporte === "resumen_operadoras" &&
+                resumenRECG.length > 0 && (
+                  <>
+                    <div className="table-responsive m-4">
+                      <Table
+                        data={resumenRECG}
+                        nombre={"RESUMEN_RECG_OPERADORA.xlsx"}
+                      />
+                    </div>
+                  </>
+                )}
+
+              {selectedReporte === "resumen_privados" &&
+                resumenRECG.length > 0 && (
+                  <>
+                    <div className="table-responsive m-4">
+                      <Table
+                        data={resumenRECG}
+                        nombre={"RESUMEN_DEUDA_PRIVADOS.xlsx"}
                       />
                     </div>
                   </>

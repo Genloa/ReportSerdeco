@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
 import Dash from "../../components/layouts/Dash";
-import Card from "./components/Card";
-import ModalSigecom from "./components/ModalSigecom";
+import Card from "../../components/Card";
+import ModalSigecom from "../../components/modals/ModalSigecom";
 import { Toast } from "bootstrap/dist/js/bootstrap.bundle.min";
-import ModalCatastro from "./components/ModalCatastro";
-import ModalDeuda from "./components/ModalDeuda";
-import ModalRECG from "./components/ModalRECG";
+import ModalCatastro from "../../components/modals/ModalCatastro";
+import ModalDeuda from "../../components/modals/ModalDeuda";
+import ModalRECG from "../../components/modals/ModalRECG";
 
 export default function Comercial() {
   const [showModalSigecom, setShowModalSigecom] = useState(false);

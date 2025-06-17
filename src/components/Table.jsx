@@ -1,7 +1,7 @@
 import { faDownload } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import PropTypes from "prop-types";
-import { exportToExcel } from "../../../func/pasarExcel";
+import { exportToExcel } from "../func/pasarExcel";
 import React, { useState } from "react";
 import ReactPaginate from "react-paginate";
 

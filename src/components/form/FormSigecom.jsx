@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import Select from "react-select";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { sigecomSchema } from "../../../validations/sigecomSchema";
+import { sigecomSchema } from "../../validations/sigecomSchema";
 
 function FormSigecom({ onSubmit, defaultValues, handleClose }) {
   const [estados, setEstados] = useState([]);

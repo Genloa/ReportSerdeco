@@ -7,24 +7,24 @@ import cors from "cors";
 import express from "express";
 
 // Importa las rutas de los usuarios desde el archivo 'users.routes.js'.
-import estados from "./routes/estados.routes.js";
-import operadoras from "./routes/operadoras.routes.js";
+import estados from "./routes/sigecom/estados.routes.js";
+import operadoras from "./routes/operadoras/operadoras.routes.js";
 //catastro
-import getCatastro from "./routes/getCatastro.routes.js";
-import getCatastroCnae from "./routes/getCatastroCnae.routes.js";
-import getCatastroCnaePrecio from "./routes/getCatastroCnaePrecio.routes.js";
+import getCatastro from "./routes/catastro/getCatastro.routes.js";
+import getCatastroCnae from "./routes/catastro/getCatastroCnae.routes.js";
+import getCatastroCnaePrecio from "./routes/catastro/getCatastroCnaePrecio.routes.js";
 //deuda
-import getDeuda from "./routes/getDeuda.routes.js";
-import getDeudaCnae from "./routes/getDeudaCnae.routes.js";
-import getDeudaEstado from "./routes/getDeudaEstado.routes.js";
-import getDeudaCnaePublicos from "./routes/getDeudaCnaePublicos.routes.js";
-import getDeudaCnaePrivados from "./routes/getDeudaCnaePrivados.routes.js";
+import getDeuda from "./routes/deuda/getDeuda.routes.js";
+import getDeudaCnae from "./routes/deuda/getDeudaCnae.routes.js";
+import getDeudaEstado from "./routes/deuda/getDeudaEstado.routes.js";
+import getDeudaCnaePublicos from "./routes/deuda/getDeudaCnaePublicos.routes.js";
+import getDeudaCnaePrivados from "./routes/deuda/getDeudaCnaePrivados.routes.js";
 // recg
-import getRecg from "./routes/getRecg.routes.js";
-import getRecgTotales from "./routes/getRecgTotales.routes.js";
-import getRecgTotalesOperadoras from "./routes/getRecgTotalesOperadoras.routes.js";
+import getRecg from "./routes/recg/getRecg.routes.js";
+import getRecgTotales from "./routes/recg/getRecgTotales.routes.js";
+import getRecgTotalesOperadoras from "./routes/recg/getRecgTotalesOperadoras.routes.js";
 //sigecom
-import getSigecom from "./routes/getSigecom.routes.js";
+import getSigecom from "./routes/sigecom/getSigecom.routes.js";
 // Crea una nueva aplicación Express.
 const app = express();
 
