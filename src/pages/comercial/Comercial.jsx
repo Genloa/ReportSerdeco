@@ -5,6 +5,7 @@ import ModalSigecom from "./components/ModalSigecom";
 import { Toast } from "bootstrap/dist/js/bootstrap.bundle.min";
 import ModalCatastro from "./components/ModalCatastro";
 import ModalDeuda from "./components/ModalDeuda";
+import ModalRECG from "./components/ModalRECG";
 
 export default function Comercial() {
   const [showModalSigecom, setShowModalSigecom] = useState(false);
@@ -62,6 +63,11 @@ export default function Comercial() {
       <ModalDeuda
         show={showModalDeuda}
         handleClose={handleCloseModalDeuda}
+        handleShowToast={handleShowToast}
+      />
+      <ModalRECG
+        show={showModalRECG}
+        handleClose={handleCloseModalRECG}
         handleShowToast={handleShowToast}
       />
 

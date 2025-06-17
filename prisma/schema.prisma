@@ -7,6 +7,26 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+model operadoras {
+  interlocutor BigInt       @id
+  nombre       String       @db.Char(120)
+  estado       String       @db.Char(120)
+  municipio    String       @db.Char(120)
+  servicio     String       @db.Char(120)
+  estatus      String?      @db.Char(50)
+  estatusTec   Boolean?     @default(false)
+  estatusComer Boolean?     @default(false)
+  estatusRecau Boolean?     @default(false)
+  catastro     catastro[]
+  deudaTotal   deudaTotal[]
+  faco         faco[]
+  recg         recg[]
+  facoa        facoa[]
+  faca         faca[]
+  coar         coar[]
+  coaa         coaa[]
+}
+
 model catastro {
   interlocutor   BigInt
   fecha          DateTime
@@ -50,7 +70,6 @@ model deudaTotal {
   operadoras_deuda operadoras @relation(fields: [interlocutor], references: [interlocutor], onDelete: NoAction, onUpdate: NoAction, map: "operadora_deudaTotal")
 }
 
-/// The underlying table does not contain a valid unique identifier and can therefore currently not be handled by Prisma Client.
 model sigecom {
   estadoUser      String? @db.Char(120)
   municipioUser   String? @db.Char(120)
@@ -80,13 +99,137 @@ model sigecom {
   id              Int     @id @default(autoincrement())
 }
 
-model operadoras {
-  interlocutor BigInt       @id
-  nombre       String       @db.Char(120)
-  estado       String       @db.Char(120)
-  municipio    String       @db.Char(120)
-  servicio     String       @db.Char(120)
-  estatus      String?      @db.Char(50)
-  catastro     catastro[]
-  deudaTotal   deudaTotal[]
+model recg {
+  id               Int        @id @default(autoincrement())
+  interlocutor     BigInt
+  fecha            DateTime
+  servicio         String?
+  producto         String?
+  cantidad         Int?
+  numRegistro      Int?
+  monto            Decimal    @db.Decimal(18, 2)
+  iva              Decimal    @db.Decimal(18, 2)
+  montoPlus        Decimal    @db.Decimal(18, 2)
+  ivaPlus          Decimal    @db.Decimal(18, 2)
+  retencionIva     Decimal    @db.Decimal(18, 2)
+  retencionIvaPlus Decimal    @db.Decimal(18, 2)
+  pagoAnticipo     Decimal    @db.Decimal(18, 2)
+  operadoras_recg  operadoras @relation(fields: [interlocutor], references: [interlocutor], onDelete: NoAction, onUpdate: NoAction, map: "operadora_recg")
+}
+
+model faco {
+  id               Int        @id @default(autoincrement())
+  interlocutor     BigInt
+  interlocutorUser BigInt
+  fecha            DateTime
+  cuentaContrato   BigInt
+  contrato         BigInt
+  ptoSuministro    BigInt
+  docContable      String?
+  docFactura       String?
+  nroControl       String?
+  docImpresion     String?
+  cnae             BigInt
+  claseDoc         String?
+  fechaCobro       String?
+  oppal            String?
+  opparc           String?
+  pagoParcial      String?
+  mesFactura       String?
+  anoFactura       String?
+  fechaInicio      String?
+  fechaFin         String?
+  servicio         String?
+  tarifa           String?
+  monto            Decimal    @db.Decimal(10, 2)
+  montoIva         Decimal    @db.Decimal(10, 2)
+  operadoras_faco  operadoras @relation(fields: [interlocutor], references: [interlocutor], onDelete: NoAction, onUpdate: NoAction, map: "operadora_faco")
+}
+
+model faca {
+  id               Int        @id @default(autoincrement())
+  interlocutor     BigInt
+  interlocutorUser BigInt
+  fecha            DateTime
+  cuentaContrato   BigInt
+  contrato         BigInt
+  ptoSuministro    BigInt
+  docConFact       String?
+  docConCob        String?
+  clDocFact        String?
+  fechaConta       String?
+  fechaInicio      String?
+  fechaFin         String?
+  nroControl       String?
+  docImpresion     String?
+  fechaImpresion   String?
+  nombreUsuario    String?
+  cedulaUsuario    String?
+  cnae             BigInt
+  mesDocAnt        String?
+  anoDocAnt        String?
+  oppal            String?
+  opparc           String?
+  servicio         String?
+  tarifa           String?
+  monto            Decimal    @db.Decimal(10, 2)
+  montoIva         Decimal    @db.Decimal(10, 2)
+  operadoras_faca  operadoras @relation(fields: [interlocutor], references: [interlocutor], onDelete: NoAction, onUpdate: NoAction, map: "operadora_faca")
+}
+
+model facoa {
+  id               Int        @id @default(autoincrement())
+  interlocutor     BigInt
+  interlocutorUser BigInt
+  fecha            DateTime
+  cuentaContrato   BigInt
+  contrato         BigInt
+  ptoSuministro    BigInt
+  docConAnu        String?
+  docConCobAnul    String?
+  nroControl       String?
+  docConFact       String?
+  docImpresion     String?
+  fechaConta       String?
+  mesDocAnul       String?
+  anoDocAnul       String?
+  opanu            String?
+  opparsecun       String?
+  servicio         String?
+  montoPoducto     Decimal    @db.Decimal(10, 2)
+  montoIva         Decimal    @db.Decimal(10, 2)
+  operadoras_facoA operadoras @relation(fields: [interlocutor], references: [interlocutor], onDelete: NoAction, onUpdate: NoAction, map: "operadora_facoA")
+}
+
+model coar {
+  id               Int        @id @default(autoincrement())
+  interlocutor     BigInt
+  interlocutorUser BigInt
+  fecha            DateTime
+  cuentaContrato   BigInt
+  contrato         BigInt
+  ptoSuministro    BigInt
+  docContable      String?
+  fechaContable    String?
+  montoAnticipo    Decimal    @db.Decimal(10, 2)
+  operadoras_coar  operadoras @relation(fields: [interlocutor], references: [interlocutor], onDelete: NoAction, onUpdate: NoAction, map: "operadora_coar")
+}
+
+model coaa {
+  id               Int        @id @default(autoincrement())
+  interlocutor     BigInt
+  interlocutorUser BigInt
+  fecha            DateTime
+  cuentaContrato   BigInt
+  contrato         BigInt
+  ptoSuministro    BigInt
+  docConAnu        String?
+  docConCobAnul    String?
+  fechaContab      String?
+  mesDocCont       String?
+  anoDocCont       String?
+  oppal            String?
+  opparc           String?
+  montoAnticipo    Decimal    @db.Decimal(10, 2)
+  operadoras_coaa  operadoras @relation(fields: [interlocutor], references: [interlocutor], onDelete: NoAction, onUpdate: NoAction, map: "operadora_coaa")
 }

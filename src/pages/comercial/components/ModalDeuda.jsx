@@ -14,7 +14,7 @@ export default function ModalDeuda({ show, handleClose, handleShowToast }) {
     cuentaContrato: "",
     estado: null,
     municipio: null,
-    servicio: "",
+    servicio: null,
     cnaeResidencial: false,
     cnaeComercial: false,
     cnaeIndustrial: false,

@@ -19,6 +19,10 @@ import getDeudaCnae from "./routes/getDeudaCnae.routes.js";
 import getDeudaEstado from "./routes/getDeudaEstado.routes.js";
 import getDeudaCnaePublicos from "./routes/getDeudaCnaePublicos.routes.js";
 import getDeudaCnaePrivados from "./routes/getDeudaCnaePrivados.routes.js";
+// recg
+import getRecg from "./routes/getRecg.routes.js";
+import getRecgTotales from "./routes/getRecgTotales.routes.js";
+import getRecgTotalesOperadoras from "./routes/getRecgTotalesOperadoras.routes.js";
 //sigecom
 import getSigecom from "./routes/getSigecom.routes.js";
 // Crea una nueva aplicación Express.
@@ -44,6 +48,9 @@ app.use("/api", getDeudaCnae);
 app.use("/api", getDeudaEstado);
 app.use("/api", getDeudaCnaePublicos);
 app.use("/api", getDeudaCnaePrivados);
+app.use("/api", getRecg);
+app.use("/api", getRecgTotales);
+app.use("/api", getRecgTotalesOperadoras);
 app.listen(3001);
 
 console.log("server on port", 3001);
