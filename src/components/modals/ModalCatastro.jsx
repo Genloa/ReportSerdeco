@@ -6,7 +6,12 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faDownload } from "@fortawesome/free-solid-svg-icons";
 import Table from "../Table";
 
-export default function ModalCatastro({ show, handleClose, handleShowToast }) {
+export default function ModalCatastro({
+  show,
+  handleClose,
+  handleShowToast,
+  estatus,
+}) {
   const defaultValues = {
     interlocutor: "",
     cedula: "",
@@ -16,6 +21,8 @@ export default function ModalCatastro({ show, handleClose, handleShowToast }) {
     municipio: null,
     servicio: "",
   };
+
+  console.log(estatus);
 
   const [selectedReporte, setSelectedConsulta] = useState("");
   const [loading, setLoading] = useState(false);
@@ -128,14 +135,27 @@ export default function ModalCatastro({ show, handleClose, handleShowToast }) {
 
   const generaResumen = async (selected) => {
     if (selected === "resumen_cnae") {
-      const response = await fetch(`${enpoint}/getCatastroCnae`);
+      const response = await fetch(`${enpoint}/getCatastroCnae`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ estatus }),
+      });
+
       const data = await response.json();
 
       setResumenCnae(data); // Guardar datos del resumen CNAE
       console.log("Resumen generado: Cenae", data);
     }
     if (selected === "resumen_cnae_Precio0") {
-      const response = await fetch(`${enpoint}/getCatastroCnaePrecio`);
+      const response = await fetch(`${enpoint}/getCatastroCnaePrecio`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ estatus }),
+      });
       const data = await response.json();
 
       setResumenCnae(data); // Guardar datos del resumen CNAE con precio 0

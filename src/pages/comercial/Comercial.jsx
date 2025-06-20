@@ -59,16 +59,19 @@ export default function Comercial() {
         show={showModalCatastro}
         handleClose={handleCloseModalCatastro}
         handleShowToast={handleShowToast}
+        estatus={{ estatusComer: true }}
       />
       <ModalDeuda
         show={showModalDeuda}
         handleClose={handleCloseModalDeuda}
         handleShowToast={handleShowToast}
+        estatus={{ estatusComer: true }}
       />
       <ModalRECG
         show={showModalRECG}
         handleClose={handleCloseModalRECG}
         handleShowToast={handleShowToast}
+        estatus={{ estatusComer: true }}
       />
 
       <div className="d-flex justify-content-between align-items-center">

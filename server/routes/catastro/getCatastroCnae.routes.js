@@ -4,16 +4,36 @@ import { PrismaClient } from "@prisma/client";
 const router = Router();
 const prisma = new PrismaClient();
 
-router.get("/getCatastroCnae", async (req, res) => {
+router.post("/getCatastroCnae", async (req, res) => {
   try {
+    const filtros = req.body;
+    console.log("Filtros recibidos:", filtros.estatus.estatusComer);
     // 1. Obtén los interlocutores únicos
     const interlocutores = await prisma.catastro.findMany({
       select: { interlocutor: true },
       distinct: ["interlocutor"],
     });
-
     const interlocutorIds = interlocutores.map((i) => i.interlocutor);
+    let operadoras = [];
+    let operadorasWhere = { interlocutor: { in: interlocutorIds } };
+    if (filtros.estatus.estatusComer === true)
+      operadorasWhere.estatusComer = true;
+    if (filtros.estatus.estatusTec === true) operadorasWhere.estatusTec = true;
+    if (filtros.estatus.estatusRecau === true)
+      operadorasWhere.estatusRecau = true;
 
+    operadoras = await prisma.operadoras.findMany({
+      where: operadorasWhere,
+      select: {
+        interlocutor: true,
+        nombre: true,
+        estado: true,
+        municipio: true,
+        servicio: true,
+      },
+    });
+
+    const interlocutoresFiltrados = operadoras.map((o) => o.interlocutor);
     // 2. Haz los conteos por tipo
     const [
       residenciales,
@@ -24,11 +44,13 @@ router.get("/getCatastroCnae", async (req, res) => {
     ] = await Promise.all([
       prisma.catastro.groupBy({
         by: ["interlocutor"],
+
         where: {
           cnae: {
             gte: 1000,
             lte: 1999,
           },
+          interlocutor: { in: interlocutoresFiltrados },
         },
         _count: {
           cuentaContrato: true,
@@ -53,6 +75,7 @@ router.get("/getCatastroCnae", async (req, res) => {
             gte: 3000,
             lte: 3999,
           },
+          interlocutor: { in: interlocutoresFiltrados },
         },
         _count: {
           cuentaContrato: true,
@@ -64,6 +87,7 @@ router.get("/getCatastroCnae", async (req, res) => {
           cnae: {
             lt: 1000,
           },
+          interlocutor: { in: interlocutoresFiltrados },
         },
         _count: {
           cuentaContrato: true,
@@ -71,27 +95,17 @@ router.get("/getCatastroCnae", async (req, res) => {
       }),
       prisma.catastro.groupBy({
         by: ["interlocutor"],
-        // Sin filtro, trae todos
+        where: {
+          interlocutor: { in: interlocutoresFiltrados },
+        },
         _count: {
           cuentaContrato: true,
         },
       }),
     ]);
 
-    // 3. Obtén los datos de operadoras
-    const operadoras = await prisma.operadoras.findMany({
-      where: { interlocutor: { in: interlocutorIds } },
-      select: {
-        interlocutor: true,
-        nombre: true,
-        estado: true,
-        municipio: true,
-        servicio: true,
-      },
-    });
-
     // 4. Une los resultados por interlocutor
-    const resultado = interlocutorIds.map((id) => {
+    const resultado = interlocutoresFiltrados.map((id) => {
       const op = operadoras.find((o) => o.interlocutor === id);
       return {
         interlocutor: id.toString(),

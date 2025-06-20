@@ -6,7 +6,12 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faDownload } from "@fortawesome/free-solid-svg-icons";
 import Table from "../Table";
 
-export default function ModalDeuda({ show, handleClose, handleShowToast }) {
+export default function ModalDeuda({
+  show,
+  handleClose,
+  handleShowToast,
+  estatus,
+}) {
   const defaultValues = {
     interlocutor: "",
     cedula: "",
@@ -126,28 +131,52 @@ export default function ModalDeuda({ show, handleClose, handleShowToast }) {
   };
   const generaResumen = async (selected) => {
     if (selected === "resumen_CNAE") {
-      const response = await fetch(`${endpoint}/getDeudaCnae`);
+      const response = await fetch(`${endpoint}/getDeudaCnae`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ estatus }),
+      });
       const data = await response.json();
 
       setResumenDeuda(data); // Guardar datos del resumen CNAE
       console.log("Resumen generado: Cenae", data);
     }
     if (selected === "resumen_estado") {
-      const response = await fetch(`${endpoint}/getDeudaEstado`);
+      const response = await fetch(`${endpoint}/getDeudaEstado`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ estatus }),
+      });
       const data = await response.json();
 
       setResumenDeuda(data); // Guardar datos del resumen CNAE con precio 0
       console.log("Resumen generado: Cenae Precio 0", data);
     }
     if (selected === "resumen_publicos") {
-      const response = await fetch(`${endpoint}/getDeudaCnaePublicos`);
+      const response = await fetch(`${endpoint}/getDeudaCnaePublicos`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ estatus }),
+      });
       const data = await response.json();
 
       setResumenDeuda(data); // Guardar datos del resumen CNAE con precio 0
       console.log("Resumen generado: Cenae Publicos", data);
     }
     if (selected === "resumen_privados") {
-      const response = await fetch(`${endpoint}/getDeudaCnaePrivados`);
+      const response = await fetch(`${endpoint}/getDeudaCnaePrivados`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ estatus }),
+      });
       const data = await response.json();
 
       setResumenDeuda(data); // Guardar datos del resumen CNAE con precio 0

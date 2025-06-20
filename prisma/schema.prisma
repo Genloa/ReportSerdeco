@@ -18,20 +18,20 @@ model operadoras {
   estatusComer Boolean?     @default(false)
   estatusRecau Boolean?     @default(false)
   catastro     catastro[]
-  deudaTotal   deudaTotal[]
-  faco         faco[]
-  recg         recg[]
-  facoa        facoa[]
-  faca         faca[]
-  coar         coar[]
   coaa         coaa[]
+  coar         coar[]
+  deudaTotal   deudaTotal[]
+  faca         faca[]
+  faco         faco[]
+  facoa        facoa[]
+  recg         recg[]
 }
 
 model catastro {
   interlocutor   BigInt
   fecha          DateTime
   tarifa         String?
-  cuentaContrato BigInt     @id
+  cuentaContrato BigInt
   ptoSuministro  BigInt
   monto          Decimal    @db.Decimal(18, 2)
   cnae           BigInt?
@@ -42,7 +42,7 @@ model catastro {
   cedula         String?
   fechalta       String
   fechbaja       String
-  contrato       BigInt
+  contrato       BigInt     @id
   telefono1      String?
   telefono2      String?
   operadoras     operadoras @relation(fields: [interlocutor], references: [interlocutor], onDelete: NoAction, onUpdate: NoAction, map: "operadora_catastro")
@@ -52,8 +52,8 @@ model deudaTotal {
   interlocutor     BigInt
   fecha            DateTime
   interlocutorUser BigInt
-  cuentaContrato   BigInt     @id
-  contrato         BigInt
+  cuentaContrato   BigInt
+  contrato         BigInt     @id
   ptoSuministro    BigInt
   cnae             BigInt
   nombre           String
@@ -67,7 +67,7 @@ model deudaTotal {
   retail           String?
   centro           String?
   fechaBaja        String?
-  operadoras_deuda operadoras @relation(fields: [interlocutor], references: [interlocutor], onDelete: NoAction, onUpdate: NoAction, map: "operadora_deudaTotal")
+  operadoras       operadoras @relation(fields: [interlocutor], references: [interlocutor], onDelete: NoAction, onUpdate: NoAction, map: "operadora_deudaTotal")
 }
 
 model sigecom {
@@ -114,10 +114,29 @@ model recg {
   retencionIva     Decimal    @db.Decimal(18, 2)
   retencionIvaPlus Decimal    @db.Decimal(18, 2)
   pagoAnticipo     Decimal    @db.Decimal(18, 2)
-  operadoras_recg  operadoras @relation(fields: [interlocutor], references: [interlocutor], onDelete: NoAction, onUpdate: NoAction, map: "operadora_recg")
+  operadoras       operadoras @relation(fields: [interlocutor], references: [interlocutor], onDelete: NoAction, onUpdate: NoAction, map: "operadora_recg")
 }
 
-model faco {
+model coaa {
+  id               Int        @id @default(autoincrement())
+  interlocutor     BigInt
+  interlocutorUser BigInt
+  fecha            DateTime
+  cuentaContrato   BigInt
+  contrato         BigInt
+  ptoSuministro    BigInt
+  docConAnu        String?
+  docConCobAnul    String?
+  fechaContab      String?
+  mesDocCont       String?
+  anoDocCont       String?
+  oppal            String?
+  opparc           String?
+  montoAnticipo    Decimal    @db.Decimal(10, 2)
+  operadoras       operadoras @relation(fields: [interlocutor], references: [interlocutor], onDelete: NoAction, onUpdate: NoAction, map: "operadora_coaa")
+}
+
+model coar {
   id               Int        @id @default(autoincrement())
   interlocutor     BigInt
   interlocutorUser BigInt
@@ -126,24 +145,9 @@ model faco {
   contrato         BigInt
   ptoSuministro    BigInt
   docContable      String?
-  docFactura       String?
-  nroControl       String?
-  docImpresion     String?
-  cnae             BigInt
-  claseDoc         String?
-  fechaCobro       String?
-  oppal            String?
-  opparc           String?
-  pagoParcial      String?
-  mesFactura       String?
-  anoFactura       String?
-  fechaInicio      String?
-  fechaFin         String?
-  servicio         String?
-  tarifa           String?
-  monto            Decimal    @db.Decimal(10, 2)
-  montoIva         Decimal    @db.Decimal(10, 2)
-  operadoras_faco  operadoras @relation(fields: [interlocutor], references: [interlocutor], onDelete: NoAction, onUpdate: NoAction, map: "operadora_faco")
+  fechaContable    String?
+  montoAnticipo    Decimal    @db.Decimal(10, 2)
+  operadoras       operadoras @relation(fields: [interlocutor], references: [interlocutor], onDelete: NoAction, onUpdate: NoAction, map: "operadora_coar")
 }
 
 model faca {
@@ -174,7 +178,36 @@ model faca {
   tarifa           String?
   monto            Decimal    @db.Decimal(10, 2)
   montoIva         Decimal    @db.Decimal(10, 2)
-  operadoras_faca  operadoras @relation(fields: [interlocutor], references: [interlocutor], onDelete: NoAction, onUpdate: NoAction, map: "operadora_faca")
+  operadoras       operadoras @relation(fields: [interlocutor], references: [interlocutor], onDelete: NoAction, onUpdate: NoAction, map: "operadora_faca")
+}
+
+model faco {
+  id               Int        @id @default(autoincrement())
+  interlocutor     BigInt
+  interlocutorUser BigInt
+  fecha            DateTime
+  cuentaContrato   BigInt
+  contrato         BigInt
+  ptoSuministro    BigInt
+  docContable      String?
+  docFactura       String?
+  nroControl       String?
+  docImpresion     String?
+  cnae             BigInt
+  claseDoc         String?
+  fechaCobro       String?
+  oppal            String?
+  opparc           String?
+  pagoParcial      String?
+  mesFactura       String?
+  anoFactura       String?
+  fechaInicio      String?
+  fechaFin         String?
+  servicio         String?
+  tarifa           String?
+  monto            Decimal    @db.Decimal(10, 2)
+  montoIva         Decimal    @db.Decimal(10, 2)
+  operadoras       operadoras @relation(fields: [interlocutor], references: [interlocutor], onDelete: NoAction, onUpdate: NoAction, map: "operadora_faco")
 }
 
 model facoa {
@@ -198,38 +231,5 @@ model facoa {
   servicio         String?
   montoPoducto     Decimal    @db.Decimal(10, 2)
   montoIva         Decimal    @db.Decimal(10, 2)
-  operadoras_facoA operadoras @relation(fields: [interlocutor], references: [interlocutor], onDelete: NoAction, onUpdate: NoAction, map: "operadora_facoA")
-}
-
-model coar {
-  id               Int        @id @default(autoincrement())
-  interlocutor     BigInt
-  interlocutorUser BigInt
-  fecha            DateTime
-  cuentaContrato   BigInt
-  contrato         BigInt
-  ptoSuministro    BigInt
-  docContable      String?
-  fechaContable    String?
-  montoAnticipo    Decimal    @db.Decimal(10, 2)
-  operadoras_coar  operadoras @relation(fields: [interlocutor], references: [interlocutor], onDelete: NoAction, onUpdate: NoAction, map: "operadora_coar")
-}
-
-model coaa {
-  id               Int        @id @default(autoincrement())
-  interlocutor     BigInt
-  interlocutorUser BigInt
-  fecha            DateTime
-  cuentaContrato   BigInt
-  contrato         BigInt
-  ptoSuministro    BigInt
-  docConAnu        String?
-  docConCobAnul    String?
-  fechaContab      String?
-  mesDocCont       String?
-  anoDocCont       String?
-  oppal            String?
-  opparc           String?
-  montoAnticipo    Decimal    @db.Decimal(10, 2)
-  operadoras_coaa  operadoras @relation(fields: [interlocutor], references: [interlocutor], onDelete: NoAction, onUpdate: NoAction, map: "operadora_coaa")
+  operadoras       operadoras @relation(fields: [interlocutor], references: [interlocutor], onDelete: NoAction, onUpdate: NoAction, map: "operadora_facoA")
 }

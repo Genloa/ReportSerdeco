@@ -7,7 +7,11 @@ import "../../assets/css/dash.css";
 import serdecoIcon from "../../assets/img/logoserdeco.png";
 import expandImg from "./../../assets/img/circle-chevron-left-solid.png";
 import collapseImg from "./../../assets/img/circle-chevron-right-solid.png";
-import { faHouse, faIdCardClip } from "@fortawesome/free-solid-svg-icons";
+import {
+  faHandHoldingDollar,
+  faHouse,
+  faIdCardClip,
+} from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 function Dash({ children }) {
   return (
@@ -132,6 +136,30 @@ function Sidebar({ children }) {
                   {!isCollapsed && (
                     <span className="fs-5 d-none ms-3 d-sm-inline">
                       Comercial
+                    </span>
+                  )}
+                </NavLink>
+              </li>
+
+              <li className="nav-item">
+                <NavLink
+                  to="/Recaudacion"
+                  className={({ isActive }) =>
+                    `nav-link  text-decoration-none ${
+                      isActive
+                        ? "active  bg-warning text-success"
+                        : "text-white"
+                    }`
+                  }
+                >
+                  <FontAwesomeIcon
+                    icon={faHandHoldingDollar}
+                    className="fs-5"
+                  />
+
+                  {!isCollapsed && (
+                    <span className="fs-5 d-none ms-3 d-sm-inline">
+                      Recaudacion
                     </span>
                   )}
                 </NavLink>

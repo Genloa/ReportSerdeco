@@ -33,7 +33,7 @@ CREATE TABLE "catastro" (
     "telefono1" TEXT,
     "telefono2" TEXT,
 
-    CONSTRAINT "catastro_pkey" PRIMARY KEY ("cuentaContrato")
+    CONSTRAINT "catastro_pkey" PRIMARY KEY ("contrato")
 );
 
 -- CreateTable
@@ -57,7 +57,7 @@ CREATE TABLE "deudaTotal" (
     "centro" TEXT,
     "fechaBaja" TEXT,
 
-    CONSTRAINT "deudaTotal_pkey" PRIMARY KEY ("cuentaContrato")
+    CONSTRAINT "deudaTotal_pkey" PRIMARY KEY ("contrato")
 );
 
 -- CreateTable
@@ -113,7 +113,28 @@ CREATE TABLE "recg" (
 );
 
 -- CreateTable
-CREATE TABLE "faco" (
+CREATE TABLE "coaa" (
+    "id" SERIAL NOT NULL,
+    "interlocutor" BIGINT NOT NULL,
+    "interlocutorUser" BIGINT NOT NULL,
+    "fecha" TIMESTAMP(3) NOT NULL,
+    "cuentaContrato" BIGINT NOT NULL,
+    "contrato" BIGINT NOT NULL,
+    "ptoSuministro" BIGINT NOT NULL,
+    "docConAnu" TEXT,
+    "docConCobAnul" TEXT,
+    "fechaContab" TEXT,
+    "mesDocCont" TEXT,
+    "anoDocCont" TEXT,
+    "oppal" TEXT,
+    "opparc" TEXT,
+    "montoAnticipo" DECIMAL(10,2) NOT NULL,
+
+    CONSTRAINT "coaa_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "coar" (
     "id" SERIAL NOT NULL,
     "interlocutor" BIGINT NOT NULL,
     "interlocutorUser" BIGINT NOT NULL,
@@ -122,25 +143,10 @@ CREATE TABLE "faco" (
     "contrato" BIGINT NOT NULL,
     "ptoSuministro" BIGINT NOT NULL,
     "docContable" TEXT,
-    "docFactura" TEXT,
-    "nroControl" TEXT,
-    "docImpresion" TEXT,
-    "cnae" BIGINT NOT NULL,
-    "claseDoc" TEXT,
-    "fechaCobro" TEXT,
-    "oppal" TEXT,
-    "opparc" TEXT,
-    "pagoParcial" TEXT,
-    "mesFactura" TEXT,
-    "anoFactura" TEXT,
-    "fechaInicio" TEXT,
-    "fechaFin" TEXT,
-    "servicio" TEXT,
-    "tarifa" TEXT,
-    "monto" DECIMAL(10,2) NOT NULL,
-    "montoIva" DECIMAL(10,2) NOT NULL,
+    "fechaContable" TEXT,
+    "montoAnticipo" DECIMAL(10,2) NOT NULL,
 
-    CONSTRAINT "faco_pkey" PRIMARY KEY ("id")
+    CONSTRAINT "coar_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateTable
@@ -177,6 +183,37 @@ CREATE TABLE "faca" (
 );
 
 -- CreateTable
+CREATE TABLE "faco" (
+    "id" SERIAL NOT NULL,
+    "interlocutor" BIGINT NOT NULL,
+    "interlocutorUser" BIGINT NOT NULL,
+    "fecha" TIMESTAMP(3) NOT NULL,
+    "cuentaContrato" BIGINT NOT NULL,
+    "contrato" BIGINT NOT NULL,
+    "ptoSuministro" BIGINT NOT NULL,
+    "docContable" TEXT,
+    "docFactura" TEXT,
+    "nroControl" TEXT,
+    "docImpresion" TEXT,
+    "cnae" BIGINT NOT NULL,
+    "claseDoc" TEXT,
+    "fechaCobro" TEXT,
+    "oppal" TEXT,
+    "opparc" TEXT,
+    "pagoParcial" TEXT,
+    "mesFactura" TEXT,
+    "anoFactura" TEXT,
+    "fechaInicio" TEXT,
+    "fechaFin" TEXT,
+    "servicio" TEXT,
+    "tarifa" TEXT,
+    "monto" DECIMAL(10,2) NOT NULL,
+    "montoIva" DECIMAL(10,2) NOT NULL,
+
+    CONSTRAINT "faco_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
 CREATE TABLE "facoa" (
     "id" SERIAL NOT NULL,
     "interlocutor" BIGINT NOT NULL,
@@ -202,43 +239,6 @@ CREATE TABLE "facoa" (
     CONSTRAINT "facoa_pkey" PRIMARY KEY ("id")
 );
 
--- CreateTable
-CREATE TABLE "coar" (
-    "id" SERIAL NOT NULL,
-    "interlocutor" BIGINT NOT NULL,
-    "interlocutorUser" BIGINT NOT NULL,
-    "fecha" TIMESTAMP(3) NOT NULL,
-    "cuentaContrato" BIGINT NOT NULL,
-    "contrato" BIGINT NOT NULL,
-    "ptoSuministro" BIGINT NOT NULL,
-    "docContable" TEXT,
-    "fechaContable" TEXT,
-    "montoAnticipo" DECIMAL(10,2) NOT NULL,
-
-    CONSTRAINT "coar_pkey" PRIMARY KEY ("id")
-);
-
--- CreateTable
-CREATE TABLE "coaa" (
-    "id" SERIAL NOT NULL,
-    "interlocutor" BIGINT NOT NULL,
-    "interlocutorUser" BIGINT NOT NULL,
-    "fecha" TIMESTAMP(3) NOT NULL,
-    "cuentaContrato" BIGINT NOT NULL,
-    "contrato" BIGINT NOT NULL,
-    "ptoSuministro" BIGINT NOT NULL,
-    "docConAnu" TEXT,
-    "docConCobAnul" TEXT,
-    "fechaContab" TEXT,
-    "mesDocCont" TEXT,
-    "anoDocCont" TEXT,
-    "oppal" TEXT,
-    "opparc" TEXT,
-    "montoAnticipo" DECIMAL(10,2) NOT NULL,
-
-    CONSTRAINT "coaa_pkey" PRIMARY KEY ("id")
-);
-
 -- AddForeignKey
 ALTER TABLE "catastro" ADD CONSTRAINT "operadora_catastro" FOREIGN KEY ("interlocutor") REFERENCES "operadoras"("interlocutor") ON DELETE NO ACTION ON UPDATE NO ACTION;
 
@@ -249,16 +249,16 @@ ALTER TABLE "deudaTotal" ADD CONSTRAINT "operadora_deudaTotal" FOREIGN KEY ("int
 ALTER TABLE "recg" ADD CONSTRAINT "operadora_recg" FOREIGN KEY ("interlocutor") REFERENCES "operadoras"("interlocutor") ON DELETE NO ACTION ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE "faco" ADD CONSTRAINT "operadora_faco" FOREIGN KEY ("interlocutor") REFERENCES "operadoras"("interlocutor") ON DELETE NO ACTION ON UPDATE NO ACTION;
-
--- AddForeignKey
-ALTER TABLE "faca" ADD CONSTRAINT "operadora_faca" FOREIGN KEY ("interlocutor") REFERENCES "operadoras"("interlocutor") ON DELETE NO ACTION ON UPDATE NO ACTION;
-
--- AddForeignKey
-ALTER TABLE "facoa" ADD CONSTRAINT "operadora_facoA" FOREIGN KEY ("interlocutor") REFERENCES "operadoras"("interlocutor") ON DELETE NO ACTION ON UPDATE NO ACTION;
+ALTER TABLE "coaa" ADD CONSTRAINT "operadora_coaa" FOREIGN KEY ("interlocutor") REFERENCES "operadoras"("interlocutor") ON DELETE NO ACTION ON UPDATE NO ACTION;
 
 -- AddForeignKey
 ALTER TABLE "coar" ADD CONSTRAINT "operadora_coar" FOREIGN KEY ("interlocutor") REFERENCES "operadoras"("interlocutor") ON DELETE NO ACTION ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE "coaa" ADD CONSTRAINT "operadora_coaa" FOREIGN KEY ("interlocutor") REFERENCES "operadoras"("interlocutor") ON DELETE NO ACTION ON UPDATE NO ACTION;
+ALTER TABLE "faca" ADD CONSTRAINT "operadora_faca" FOREIGN KEY ("interlocutor") REFERENCES "operadoras"("interlocutor") ON DELETE NO ACTION ON UPDATE NO ACTION;
+
+-- AddForeignKey
+ALTER TABLE "faco" ADD CONSTRAINT "operadora_faco" FOREIGN KEY ("interlocutor") REFERENCES "operadoras"("interlocutor") ON DELETE NO ACTION ON UPDATE NO ACTION;
+
+-- AddForeignKey
+ALTER TABLE "facoa" ADD CONSTRAINT "operadora_facoA" FOREIGN KEY ("interlocutor") REFERENCES "operadoras"("interlocutor") ON DELETE NO ACTION ON UPDATE NO ACTION;

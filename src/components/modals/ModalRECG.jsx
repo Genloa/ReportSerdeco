@@ -16,7 +16,12 @@ function FechaFormateada({ fechaISO }) {
   return <p>{formatearFecha(fechaISO)}</p>;
 }
 
-export default function ModalRECG({ show, handleClose, handleShowToast }) {
+export default function ModalRECG({
+  show,
+  handleClose,
+  handleShowToast,
+  estatus,
+}) {
   const defaultValues = {
     interlocutor: null,
     estado: null,
@@ -106,7 +111,7 @@ export default function ModalRECG({ show, handleClose, handleShowToast }) {
         ]
           .filter(Boolean)
           .join("_");
-        exportToExcel(items, `DEUDA_${fileNameParts}.xlsx`);
+        exportToExcel(items, `RECG_${fileNameParts}.xlsx`);
       });
       setProgress(60); // Simula progreso
     } else {
@@ -121,7 +126,7 @@ export default function ModalRECG({ show, handleClose, handleShowToast }) {
         .join("_");
       exportToExcel(
         result,
-        `DEUDA${fileNameParts ? "_" + fileNameParts : ""}.xlsx`
+        `RECG${fileNameParts ? "_" + fileNameParts : ""}.xlsx`
       );
       setProgress(60); // Simula progreso
     }
@@ -135,7 +140,7 @@ export default function ModalRECG({ show, handleClose, handleShowToast }) {
           headers: {
             "Content-Type": "application/json",
           },
-          body: JSON.stringify({ estatusComer: true }),
+          body: JSON.stringify({ estatus }),
         });
         const result = await response.json();
         console.log("Resultados de la consulta total:", result);
@@ -157,7 +162,7 @@ export default function ModalRECG({ show, handleClose, handleShowToast }) {
           headers: {
             "Content-Type": "application/json",
           },
-          body: JSON.stringify({ estatusComer: true }),
+          body: JSON.stringify({ estatus }),
         });
         const result = await response.json();
         console.log("Resultados de la consulta total:", result);

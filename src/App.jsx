@@ -9,6 +9,7 @@ import "bootstrap/dist/js/bootstrap.bundle.min.js"; // Usa el bundle que ya incl
 
 import Home from "./pages/home/Home";
 import Comercial from "./pages/comercial/Comercial.jsx";
+import Recaudacion from "./pages/recaudacion/Recaudacion.jsx";
 
 function App() {
   return (
@@ -17,6 +18,7 @@ function App() {
         {/*<Route path="/login" element={<Login />} />*/}
         <Route path="/" element={<Home />} />
         <Route path="/Comercial" element={<Comercial />} />
+        <Route path="/Recaudacion" element={<Recaudacion />} />
       </Routes>
     </>
   );
