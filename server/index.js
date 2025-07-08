@@ -25,6 +25,9 @@ import getRecgTotales from "./routes/recg/getRecgTotales.routes.js";
 import getRecgTotalesOperadoras from "./routes/recg/getRecgTotalesOperadoras.routes.js";
 //sigecom
 import getSigecom from "./routes/sigecom/getSigecom.routes.js";
+
+//recaudacion anticipos
+import updateRecaudacion from "./routes/recaudacion/updateRecaudacion.routes.js";
 // Crea una nueva aplicación Express.
 const app = express();
 
@@ -34,8 +37,8 @@ app.use(cors());
 
 // Usa el middleware express.json(). Este es un middleware incorporado en Express.
 // Analiza las solicitudes entrantes con cargas útiles JSON y se basa en body-parser.
-app.use(express.json());
 
+app.use(express.json({ limit: "10mb" }));
 // Usa las rutas de los usuarios para cualquier ruta que comienza con '/api'.
 app.use("/api", estados);
 app.use("/api", operadoras);
@@ -51,6 +54,7 @@ app.use("/api", getDeudaCnaePrivados);
 app.use("/api", getRecg);
 app.use("/api", getRecgTotales);
 app.use("/api", getRecgTotalesOperadoras);
+app.use("/api", updateRecaudacion);
 app.listen(3001);
 
 console.log("server on port", 3001);

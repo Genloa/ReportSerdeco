@@ -4,6 +4,7 @@ import ReactPaginate from "react-paginate";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faDownload } from "@fortawesome/free-solid-svg-icons";
 import Table from "../../../components/Table";
+import * as XLSX from "xlsx";
 
 function FechaFormateada({ fechaISO }) {
   const formatearFecha = (fechaISO) => {
@@ -15,20 +16,20 @@ function FechaFormateada({ fechaISO }) {
   return <p>{formatearFecha(fechaISO)}</p>;
 }
 
-export default function ModalAnticipos({ show, handleClose, handleShowToast }) {
-  const defaultValues = {
-    semana: null,
-    interlocutor: null,
-    estado: null,
-    municipio: null,
-    servicio: null,
-  };
+function parseEuropeanNumber(value) {
+  if (typeof value === "string") {
+    const normalized = value.replace(/\./g, "").replace(",", ".").trim();
+    return parseFloat(normalized);
+  }
+  return typeof value === "number" ? value : 0;
+}
 
+export default function ModalAnticipos({ show, handleClose, handleShowToast }) {
   const [selectedReporte, setSelectedReporte] = useState("");
-  const [loading, setLoading] = useState(false);
+
   const [progress, setProgress] = useState(0);
+  const [loading, setLoading] = useState(false);
   const [resultados, setResultados] = useState([]);
-  const [datos, setDatos] = useState("");
   const [resumenAnticipo, setResumenAnticipo] = useState([]);
   // Estados para paginación
   const [currentPage, setCurrentPage] = useState(0);
@@ -53,80 +54,6 @@ export default function ModalAnticipos({ show, handleClose, handleShowToast }) {
     setCurrentPage(0);
   };
 
-  const onSubmit = async (data) => {
-    console.log("Datos enviados:", data);
-    setLoading(true);
-    try {
-      const response = await fetch(`${endpoint}/getRecg`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(data),
-      });
-      const result = await response.json();
-      console.log("Resultados de la consulta:", result);
-      setResultados(result);
-      setDatos(data);
-      if (!result || result.length === 0) {
-        handleShowToast("No se encontraron resultados");
-        setLoading(false);
-        setProgress(0);
-        return;
-      }
-      handleShowToast("Consulta realizada correctamente");
-    } catch (error) {
-      console.error("Error enviando datos:", error);
-      handleShowToast("Error al consultar");
-    } finally {
-      setTimeout(() => {
-        setLoading(false);
-        setProgress(0);
-      }, 1000);
-    }
-  };
-
-  const Exportar = (result, data) => {
-    setProgress(10);
-    if (!data.interlocutor) {
-      // Agrupar por interlocutor
-      const grupos = result.reduce((acc, item) => {
-        if (!acc[item.interlocutor]) acc[item.interlocutor] = [];
-        acc[item.interlocutor].push(item);
-        return acc;
-      }, {});
-
-      Object.entries(grupos).forEach(([inter, items]) => {
-        const fileNameParts = [
-          inter,
-          data.cedula,
-          data.cuentaContrato,
-          data.estado,
-          data.municipio,
-        ]
-          .filter(Boolean)
-          .join("_");
-        exportToExcel(items, `DEUDA_${fileNameParts}.xlsx`);
-      });
-      setProgress(60); // Simula progreso
-    } else {
-      const fileNameParts = [
-        data.interlocutor,
-        data.cedula,
-        data.cuentaContrato,
-        data.estado,
-        data.municipio,
-      ]
-        .filter(Boolean)
-        .join("_");
-      exportToExcel(
-        result,
-        `DEUDA${fileNameParts ? "_" + fileNameParts : ""}.xlsx`
-      );
-      setProgress(60); // Simula progreso
-    }
-    setProgress(100);
-  };
   const generaResumen = async (selected) => {
     if (selected === "resumen_totales") {
       try {
@@ -174,28 +101,89 @@ export default function ModalAnticipos({ show, handleClose, handleShowToast }) {
     }
   };
 
-  const [file, setFile] = useState(null);
+  const [data, setData] = useState([]);
 
-  const handleChange = (e) => {
-    setFile(e.target.files[0]);
+  const handleFileUpload = (e) => {
+    const file = e.target.files[0];
+    const reader = new FileReader();
+
+    reader.onload = (event) => {
+      const binaryStr = event.target.result;
+      const workbook = XLSX.read(binaryStr, { type: "binary" });
+
+      const sheetName = workbook.SheetNames[0];
+      const sheet = workbook.Sheets[sheetName];
+      const jsonData = XLSX.utils.sheet_to_json(sheet, { raw: false });
+      console.log("Datos del archivo:", jsonData);
+      setData(jsonData); // Puedes mostrarlo o enviarlo al backend
+    };
+
+    reader.readAsBinaryString(file);
   };
+  function asignarFechas(data) {
+    let currentDate = null;
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    if (!file) return;
+    return data.map((row) => {
+      // Detectar si esta fila contiene una nueva fecha
+      if (
+        row["__EMPTY_1"] === "Cobros Estimados del día" &&
+        typeof row["__EMPTY_3"] === "string"
+      ) {
+        currentDate = row["__EMPTY_3"].trim(); // Actualizar la fecha actual
+      }
 
-    // Aquí puedes implementar la lógica para subir el archivo
-    const formData = new FormData();
-    formData.append("file", file);
+      // Agregar la fecha actual al registro
+      return {
+        ...row,
+        fecha: currentDate,
+      };
+    });
+  }
 
-    fetch("/upload", {
+  async function handleSendToBackend() {
+    // Primero filtras los datos
+    const dataConFechas = asignarFechas(data);
+    const cleanData = dataConFechas.filter((row) => {
+      const campo1 = Number(row["__EMPTY_1"]);
+      const nombre = row["__EMPTY_2"];
+      const servicio = row["__EMPTY_4"];
+      const total = row["__EMPTY_34"];
+
+      // Solo incluir si __EMPTY_1 es un número válido y hay nombre y servicio
+      return (
+        !isNaN(campo1) &&
+        typeof nombre === "string" &&
+        typeof servicio === "string" &&
+        typeof total === "string"
+      );
+    });
+
+    console.log("Datos limpios:", cleanData);
+
+    const transformedData = cleanData.map((row) => ({
+      interlocutor: row["__EMPTY_1"].trim(),
+      nombreOperadora: row["__EMPTY_2"].toString(),
+      servicio: row["__EMPTY_4"].trim(),
+      total: parseEuropeanNumber(row["__EMPTY_34"]) || 0,
+      fecha: row.fecha,
+    }));
+
+    console.log("Datos transformados:", transformedData);
+
+    const datosRecibidos = await fetch(`${endpoint}/updateRecaudacion`, {
       method: "POST",
-      body: formData,
-    })
-      .then((res) => res.json())
-      .then((data) => console.log("Archivo subido:", data))
-      .catch((err) => console.error("Error al subir el archivo:", err));
-  };
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(transformedData),
+    });
+    if (datosRecibidos) {
+      handleShowToast("Recaudación enviada correctamente");
+    } else {
+      handleShowToast("Error al enviar los datos");
+      return;
+    }
+  }
 
   return (
     <>
@@ -300,26 +288,25 @@ export default function ModalAnticipos({ show, handleClose, handleShowToast }) {
               >
                 {selectedReporte === "subir" && (
                   <>
-                    <form
-                      onSubmit={handleSubmit}
-                      className="row g-2 p-3 border rounded shadow-sm"
-                    >
-                      <legend className="fs-5 ">Subir Recaudacion</legend>
-
+                    <legend className="fs-5 ">Subir Recaudacion</legend>
+                    <div className="row g-2 p-3 border rounded shadow-sm">
                       <div className="col-6 mb-3 ms-3 ">
                         <input
                           className="form-control"
                           type="file"
-                          id="formFile"
-                          onChange={handleChange}
+                          accept=".xls,.xlsx"
+                          onChange={handleFileUpload}
                         />
                       </div>
                       <div className="col-auto">
-                        <button type="submit" className="btn btn-primary">
+                        <button
+                          className="btn btn-primary"
+                          onClick={handleSendToBackend}
+                        >
                           Subir
                         </button>
                       </div>
-                    </form>
+                    </div>
                   </>
                 )}
               </div>

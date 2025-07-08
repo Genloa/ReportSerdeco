@@ -8,15 +8,15 @@ datasource db {
 }
 
 model operadoras {
-  interlocutor BigInt       @id
-  nombre       String       @db.Char(120)
-  estado       String       @db.Char(120)
-  municipio    String       @db.Char(120)
-  servicio     String       @db.Char(120)
-  estatus      String?      @db.Char(50)
-  estatusTec   Boolean?     @default(false)
-  estatusComer Boolean?     @default(false)
-  estatusRecau Boolean?     @default(false)
+  interlocutor BigInt        @id
+  nombre       String        @db.Char(120)
+  estado       String        @db.Char(120)
+  municipio    String        @db.Char(120)
+  servicio     String        @db.Char(120)
+  estatus      String?       @db.Char(50)
+  estatusTec   Boolean?      @default(false)
+  estatusComer Boolean?      @default(false)
+  estatusRecau Boolean?      @default(false)
   catastro     catastro[]
   coaa         coaa[]
   coar         coar[]
@@ -25,6 +25,7 @@ model operadoras {
   faco         faco[]
   facoa        facoa[]
   recg         recg[]
+  recaudacion  recaudacion[]
 }
 
 model catastro {
@@ -232,4 +233,31 @@ model facoa {
   montoPoducto     Decimal    @db.Decimal(10, 2)
   montoIva         Decimal    @db.Decimal(10, 2)
   operadoras       operadoras @relation(fields: [interlocutor], references: [interlocutor], onDelete: NoAction, onUpdate: NoAction, map: "operadora_facoA")
+}
+
+model recaudacion {
+  id                     Int        @id @default(autoincrement())
+  fecha                  DateTime
+  interlocutor           BigInt
+  nombreOperadora        String     @db.Char(120)
+  servicio               String?
+  total                  Decimal    @db.Decimal(10, 2)
+  operadoras_recaudacion operadoras @relation(fields: [interlocutor], references: [interlocutor], onDelete: NoAction, onUpdate: NoAction, map: "operadora_recaudacion")
+}
+
+model operadorasGrupos {
+  id            Int    @id @default(autoincrement())
+  interlocutor  BigInt
+  servicio      String @db.Char(120)
+  operadoraMun  String @db.Char(120)
+  operadoraGrup String @db.Char(120)
+  tipo          String @db.Char(120)
+}
+
+model deduccionesAlianzas {
+  id            Int     @id @default(autoincrement())
+  operadoraGrup String  @db.Char(120)
+  operadoraMun  String  @db.Char(120)
+  descripcion   String  @db.Char(120)
+  porcentaje    Decimal @db.Decimal(5, 4)
 }

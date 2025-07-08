@@ -239,6 +239,41 @@ CREATE TABLE "facoa" (
     CONSTRAINT "facoa_pkey" PRIMARY KEY ("id")
 );
 
+-- CreateTable
+CREATE TABLE "recaudacion" (
+    "id" SERIAL NOT NULL,
+    "fecha" TIMESTAMP(3) NOT NULL,
+    "interlocutor" BIGINT NOT NULL,
+    "nombreOperadora" CHAR(120) NOT NULL,
+    "servicio" TEXT,
+    "total" DECIMAL(10,2) NOT NULL,
+
+    CONSTRAINT "recaudacion_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "operadorasGrupos" (
+    "id" SERIAL NOT NULL,
+    "interlocutor" BIGINT NOT NULL,
+    "servicio" CHAR(120) NOT NULL,
+    "operadoraMun" CHAR(120) NOT NULL,
+    "operadoraGrup" CHAR(120) NOT NULL,
+    "tipo" CHAR(120) NOT NULL,
+
+    CONSTRAINT "operadorasGrupos_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "deduccionesAlianzas" (
+    "id" SERIAL NOT NULL,
+    "operadoraGrup" CHAR(120) NOT NULL,
+    "operadoraMun" CHAR(120) NOT NULL,
+    "descripcion" CHAR(120) NOT NULL,
+    "porcentaje" DECIMAL(5,4) NOT NULL,
+
+    CONSTRAINT "deduccionesAlianzas_pkey" PRIMARY KEY ("id")
+);
+
 -- AddForeignKey
 ALTER TABLE "catastro" ADD CONSTRAINT "operadora_catastro" FOREIGN KEY ("interlocutor") REFERENCES "operadoras"("interlocutor") ON DELETE NO ACTION ON UPDATE NO ACTION;
 
@@ -262,3 +297,6 @@ ALTER TABLE "faco" ADD CONSTRAINT "operadora_faco" FOREIGN KEY ("interlocutor") 
 
 -- AddForeignKey
 ALTER TABLE "facoa" ADD CONSTRAINT "operadora_facoA" FOREIGN KEY ("interlocutor") REFERENCES "operadoras"("interlocutor") ON DELETE NO ACTION ON UPDATE NO ACTION;
+
+-- AddForeignKey
+ALTER TABLE "recaudacion" ADD CONSTRAINT "operadora_recaudacion" FOREIGN KEY ("interlocutor") REFERENCES "operadoras"("interlocutor") ON DELETE NO ACTION ON UPDATE NO ACTION;
