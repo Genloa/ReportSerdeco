@@ -5,6 +5,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faDownload } from "@fortawesome/free-solid-svg-icons";
 import Table from "../../../components/Table";
 import * as XLSX from "xlsx";
+import FormAnticipos from "../../../components/form/FormAnticipos";
 
 function FechaFormateada({ fechaISO }) {
   const formatearFecha = (fechaISO) => {
@@ -26,11 +27,15 @@ function parseEuropeanNumber(value) {
 
 export default function ModalAnticipos({ show, handleClose, handleShowToast }) {
   const [selectedReporte, setSelectedReporte] = useState("");
-
+  const defaultValues = {
+    fechaDesde: "",
+    fechaHasta: "",
+  };
   const [progress, setProgress] = useState(0);
   const [loading, setLoading] = useState(false);
   const [resultados, setResultados] = useState([]);
-  const [resumenAnticipo, setResumenAnticipo] = useState([]);
+
+  const [datosAnticipo, setDatosAnticipo] = useState("");
   // Estados para paginación
   const [currentPage, setCurrentPage] = useState(0);
   const resultadosPorPagina = 10;
@@ -54,53 +59,6 @@ export default function ModalAnticipos({ show, handleClose, handleShowToast }) {
     setCurrentPage(0);
   };
 
-  const generaResumen = async (selected) => {
-    if (selected === "resumen_totales") {
-      try {
-        const response = await fetch(`${endpoint}/getRecgTotales`, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({ estatus }),
-        });
-        const result = await response.json();
-        console.log("Resultados de la consulta total:", result);
-        setResumenAnticipo(result);
-        if (!result || result.length === 0) {
-          handleShowToast("No se encontraron resultados");
-          return;
-        }
-        handleShowToast("Consulta realizada correctamente");
-      } catch (error) {
-        console.error("Error enviando datos:", error);
-        handleShowToast("Error al consultar");
-      }
-    }
-    if (selected === "resumen_operadoras") {
-      try {
-        const response = await fetch(`${endpoint}/getRecgTotalesOperadoras`, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({ estatus }),
-        });
-        const result = await response.json();
-        console.log("Resultados de la consulta total:", result);
-        setResumenAnticipo(result);
-        if (!result || result.length === 0) {
-          handleShowToast("No se encontraron resultados");
-          return;
-        }
-        handleShowToast("Consulta realizada correctamente");
-      } catch (error) {
-        console.error("Error enviando datos:", error);
-        handleShowToast("Error al consultar");
-      }
-    }
-  };
-
   const [data, setData] = useState([]);
 
   const handleFileUpload = (e) => {
@@ -115,11 +73,12 @@ export default function ModalAnticipos({ show, handleClose, handleShowToast }) {
       const sheet = workbook.Sheets[sheetName];
       const jsonData = XLSX.utils.sheet_to_json(sheet, { raw: false });
       console.log("Datos del archivo:", jsonData);
-      setData(jsonData); // Puedes mostrarlo o enviarlo al backend
+      setData(jsonData);
     };
 
     reader.readAsBinaryString(file);
   };
+
   function asignarFechas(data) {
     let currentDate = null;
 
@@ -185,6 +144,39 @@ export default function ModalAnticipos({ show, handleClose, handleShowToast }) {
     }
   }
 
+  const onSubmit = async (data) => {
+    console.log("Datos enviados:", data);
+    setLoading(true);
+    try {
+      const response = await fetch(`${endpoint}/getAnticipos`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(data),
+      });
+      const result = await response.json();
+      console.log("Resultados de la consulta:", result);
+      setResultados(result);
+      setDatosAnticipo(data);
+      if (!result || result.length === 0) {
+        handleShowToast("No se encontraron resultados");
+        setLoading(false);
+        setProgress(0);
+        return;
+      }
+      handleShowToast("Consulta realizada correctamente");
+    } catch (error) {
+      console.error("Error enviando datos:", error);
+      handleShowToast("Error al consultar");
+    } finally {
+      setTimeout(() => {
+        setLoading(false);
+        setProgress(0);
+      }, 1000);
+    }
+  };
+
   return (
     <>
       <div
@@ -234,15 +226,11 @@ export default function ModalAnticipos({ show, handleClose, handleShowToast }) {
                 </label>
               </div>
               {selectedReporte === "anticipo" && selectedReporte.length > 0 && (
-                <div className="d-grid gap-2 d-md-flex justify-content-md-end me-3">
-                  <button
-                    className="btn btn-success"
-                    type="button"
-                    onClick={() => generaResumen(selectedReporte)}
-                  >
-                    Generar Anicipo
-                  </button>
-                </div>
+                <FormAnticipos
+                  onSubmit={onSubmit}
+                  defaultValues={defaultValues}
+                  handleClose={handleClose}
+                />
               )}
               {/* Botón para mostrar/ocultar el formulario si hay resultados */}
               {resultados && resultados.length > 0 && (
@@ -315,11 +303,7 @@ export default function ModalAnticipos({ show, handleClose, handleShowToast }) {
               {resultados && resultados.length > 0 && (
                 <>
                   <div className="d-grid gap-2 d-md-flex">
-                    <button
-                      className="btn btn-success"
-                      onClick={() => Exportar(resultados, datos)}
-                      disabled={loading}
-                    >
+                    <button className="btn btn-success" disabled={loading}>
                       <FontAwesomeIcon icon={faDownload} />
                     </button>
                   </div>
@@ -327,31 +311,21 @@ export default function ModalAnticipos({ show, handleClose, handleShowToast }) {
                     <table className="table table-sm table-hover align-middle">
                       <thead>
                         <tr>
-                          <th>Interlocutor</th>
-                          <th>Producto</th>
-                          <th>Cantidad</th>
-                          <th>Monto</th>
-                          <th>Iva</th>
-                          <th>Monto Plus</th>
-                          <th>Iva Plus</th>
-                          <th>Retención Iva</th>
-                          <th>Retención Iva Plus</th>
-                          <th>Pago Anticipo</th>
+                          <th>OPERADORA</th>
+                          <th>Operadora Municipio</th>
+                          <th>Servicio</th>
+                          <th>Total</th>
+                          <th>Total 85%</th>
                         </tr>
                       </thead>
                       <tbody>
                         {displayResultados.map((item, idx) => (
                           <tr key={idx}>
-                            <td>{item.interlocutor}</td>
-                            <td>{item.producto}</td>
-                            <td>{item.cantidad}</td>
-                            <td>{item.monto}</td>
-                            <td>{item.iva}</td>
-                            <td>{item.montoPlus}</td>
-                            <td>{item.ivaPlus}</td>
-                            <td>{item.retencionIva}</td>
-                            <td>{item.retencionIvaPlus}</td>
-                            <td>{item.pagoAnticipo}</td>
+                            <td>{item.operadoraGrup}</td>
+                            <td>{item.operadoramun}</td>
+                            <td>{item.servicio}</td>
+                            <td>{item.total_municipio}</td>
+                            <td>{item.total_85}</td>
                           </tr>
                         ))}
                       </tbody>
@@ -372,40 +346,6 @@ export default function ModalAnticipos({ show, handleClose, handleShowToast }) {
                   />
                 </>
               )}
-              {selectedReporte === "resumen_totales" &&
-                resumenAnticipo.length > 0 && (
-                  <>
-                    <div className="table-responsive m-4">
-                      <Table
-                        data={resumenAnticipo}
-                        nombre={"RESUMEN_RECG_TOTALES.xlsx"}
-                      />
-                    </div>
-                  </>
-                )}
-              {selectedReporte === "resumen_operadoras" &&
-                resumenAnticipo.length > 0 && (
-                  <>
-                    <div className="table-responsive m-4">
-                      <Table
-                        data={resumenAnticipo}
-                        nombre={"RESUMEN_RECG_OPERADORA.xlsx"}
-                      />
-                    </div>
-                  </>
-                )}
-
-              {selectedReporte === "resumen_privados" &&
-                resumenAnticipo.length > 0 && (
-                  <>
-                    <div className="table-responsive m-4">
-                      <Table
-                        data={resumenAnticipo}
-                        nombre={"RESUMEN_DEUDA_PRIVADOS.xlsx"}
-                      />
-                    </div>
-                  </>
-                )}
             </div>
           </div>
         </div>

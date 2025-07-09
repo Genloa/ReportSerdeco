@@ -28,6 +28,7 @@ import getSigecom from "./routes/sigecom/getSigecom.routes.js";
 
 //recaudacion anticipos
 import updateRecaudacion from "./routes/recaudacion/updateRecaudacion.routes.js";
+import getAnticipos from "./routes/recaudacion/getAnticipos.routes.js";
 // Crea una nueva aplicación Express.
 const app = express();
 
@@ -55,6 +56,7 @@ app.use("/api", getRecg);
 app.use("/api", getRecgTotales);
 app.use("/api", getRecgTotalesOperadoras);
 app.use("/api", updateRecaudacion);
+app.use("/api", getAnticipos);
 app.listen(3001);
 
 console.log("server on port", 3001);
