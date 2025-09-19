@@ -28,7 +28,7 @@ function FormCatastro({ onSubmit, defaultValues, handleClose }) {
     fetchData();
   }, [defaultValues, reset]);
 
-  const enpoint = "http://localhost:3001/api";
+  const enpoint = "http://10.200.10.41:3001/api";
 
   const fetchData = async () => {
     try {

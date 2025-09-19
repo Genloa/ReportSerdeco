@@ -33,7 +33,7 @@ export default function ModalCatastro({
   // Estados para paginación
   const [currentPage, setCurrentPage] = useState(0);
   const resultadosPorPagina = 10; // Puedes ajustar este valor
-  const enpoint = "http://localhost:3001/api";
+  const enpoint = "http://10.200.10.41:3001/api";
   // Lógica de paginación
   const pagesVisited = currentPage * resultadosPorPagina;
   const displayResultados = resultados.slice(
