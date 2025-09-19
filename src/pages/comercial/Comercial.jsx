@@ -50,11 +50,11 @@ export default function Comercial() {
 
   return (
     <Dash>
-      <ModalSigecom
+      {/* <ModalSigecom
         show={showModalSigecom}
         handleClose={handleCloseModal}
         handleShowToast={handleShowToast}
-      />
+      />*/}
       <ModalCatastro
         show={showModalCatastro}
         handleClose={handleCloseModalCatastro}
