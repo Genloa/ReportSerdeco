@@ -30,6 +30,8 @@ export default function ModalCatastro({
   const [resultados, setResultados] = useState([]);
   const [datos, setDatos] = useState("");
   const [resumenCnae, setResumenCnae] = useState([]);
+  const [loadingResumen, setLoadingResumen] = useState(false);
+
   // Estados para paginación
   const [currentPage, setCurrentPage] = useState(0);
   const resultadosPorPagina = 10; // Puedes ajustar este valor
@@ -134,32 +136,30 @@ export default function ModalCatastro({
   };
 
   const generaResumen = async (selected) => {
-    if (selected === "resumen_cnae") {
-      const response = await fetch(`${enpoint}/getCatastroCnae`, {
+    setLoadingResumen(true);
+
+    try {
+      let url = "";
+      if (selected === "resumen_cnae") {
+        url = `${enpoint}/getCatastroCnae`;
+      } else if (selected === "resumen_cnae_Precio0") {
+        url = `${enpoint}/getCatastroCnaePrecio`;
+      }
+
+      const response = await fetch(url, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ estatus }),
       });
 
       const data = await response.json();
-
-      setResumenCnae(data); // Guardar datos del resumen CNAE
-      console.log("Resumen generado: Cenae", data);
-    }
-    if (selected === "resumen_cnae_Precio0") {
-      const response = await fetch(`${enpoint}/getCatastroCnaePrecio`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ estatus }),
-      });
-      const data = await response.json();
-
-      setResumenCnae(data); // Guardar datos del resumen CNAE con precio 0
-      console.log("Resumen generado: Cenae Precio 0", data);
+      setResumenCnae(data);
+      console.log("Resumen generado:", selected, data);
+    } catch (error) {
+      console.error("Error generando resumen:", error);
+      handleShowToast("Error al generar resumen");
+    } finally {
+      setLoadingResumen(false);
     }
   };
 
@@ -217,8 +217,9 @@ export default function ModalCatastro({
                       className="btn btn-success"
                       type="button"
                       onClick={() => generaResumen(selectedReporte)}
+                      disabled={loadingResumen}
                     >
-                      Generar Resumen
+                      {loadingResumen ? "Generando..." : "Generar Resumen"}
                     </button>
                   </div>
                 )}

@@ -32,6 +32,8 @@ export default function ModalDeuda({
   const [resultados, setResultados] = useState([]);
   const [datos, setDatos] = useState("");
   const [resumenDeuda, setResumenDeuda] = useState([]);
+  const [loadingResumen, setLoadingResumen] = useState(false);
+
   // Estados para paginación
   const [currentPage, setCurrentPage] = useState(0);
   const resultadosPorPagina = 10;
@@ -130,57 +132,31 @@ export default function ModalDeuda({
     setProgress(100);
   };
   const generaResumen = async (selected) => {
-    if (selected === "resumen_CNAE") {
-      const response = await fetch(`${endpoint}/getDeudaCnae`, {
+    setLoadingResumen(true); // desactiva el botón
+
+    try {
+      let url = "";
+      if (selected === "resumen_CNAE") url = `${endpoint}/getDeudaCnae`;
+      if (selected === "resumen_estado") url = `${endpoint}/getDeudaEstado`;
+      if (selected === "resumen_publicos")
+        url = `${endpoint}/getDeudaCnaePublicos`;
+      if (selected === "resumen_privados")
+        url = `${endpoint}/getDeudaCnaePrivados`;
+
+      const response = await fetch(url, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ estatus }),
       });
-      const data = await response.json();
 
-      setResumenDeuda(data); // Guardar datos del resumen CNAE
-      console.log("Resumen generado: Cenae", data);
-    }
-    if (selected === "resumen_estado") {
-      const response = await fetch(`${endpoint}/getDeudaEstado`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ estatus }),
-      });
       const data = await response.json();
-
-      setResumenDeuda(data); // Guardar datos del resumen CNAE con precio 0
-      console.log("Resumen generado: Cenae Precio 0", data);
-    }
-    if (selected === "resumen_publicos") {
-      const response = await fetch(`${endpoint}/getDeudaCnaePublicos`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ estatus }),
-      });
-      const data = await response.json();
-
-      setResumenDeuda(data); // Guardar datos del resumen CNAE con precio 0
-      console.log("Resumen generado: Cenae Publicos", data);
-    }
-    if (selected === "resumen_privados") {
-      const response = await fetch(`${endpoint}/getDeudaCnaePrivados`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ estatus }),
-      });
-      const data = await response.json();
-
-      setResumenDeuda(data); // Guardar datos del resumen CNAE con precio 0
-      console.log("Resumen generado: Cenae Privados", data);
+      setResumenDeuda(data);
+      console.log("Resumen generado:", selected, data);
+    } catch (error) {
+      console.error("Error generando resumen:", error);
+      handleShowToast("Error al generar resumen");
+    } finally {
+      setLoadingResumen(false); // reactiva el botón
     }
   };
 
@@ -242,8 +218,9 @@ export default function ModalDeuda({
                       className="btn btn-success"
                       type="button"
                       onClick={() => generaResumen(selectedReporte)}
+                      disabled={loadingResumen}
                     >
-                      Generar Resumen
+                      {loadingResumen ? "Generando..." : "Generar Resumen"}
                     </button>
                   </div>
                 )}

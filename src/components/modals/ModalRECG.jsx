@@ -35,6 +35,8 @@ export default function ModalRECG({
   const [resultados, setResultados] = useState([]);
   const [datos, setDatos] = useState("");
   const [resumenRECG, setResumenRECG] = useState([]);
+  const [loadingResumen, setLoadingResumen] = useState(false);
+
   // Estados para paginación
   const [currentPage, setCurrentPage] = useState(0);
   const resultadosPorPagina = 10;
@@ -133,49 +135,36 @@ export default function ModalRECG({
     setProgress(100);
   };
   const generaResumen = async (selected) => {
-    if (selected === "resumen_totales") {
-      try {
-        const response = await fetch(`${endpoint}/getRecgTotales`, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({ estatus }),
-        });
-        const result = await response.json();
-        console.log("Resultados de la consulta total:", result);
-        setResumenRECG(result);
-        if (!result || result.length === 0) {
-          handleShowToast("No se encontraron resultados");
-          return;
-        }
-        handleShowToast("Consulta realizada correctamente");
-      } catch (error) {
-        console.error("Error enviando datos:", error);
-        handleShowToast("Error al consultar");
+    setLoadingResumen(true);
+
+    try {
+      let url = "";
+      if (selected === "resumen_totales") {
+        url = `${endpoint}/getRecgTotales`;
+      } else if (selected === "resumen_operadoras") {
+        url = `${endpoint}/getRecgTotalesOperadoras`;
       }
-    }
-    if (selected === "resumen_operadoras") {
-      try {
-        const response = await fetch(`${endpoint}/getRecgTotalesOperadoras`, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({ estatus }),
-        });
-        const result = await response.json();
-        console.log("Resultados de la consulta total:", result);
-        setResumenRECG(result);
-        if (!result || result.length === 0) {
-          handleShowToast("No se encontraron resultados");
-          return;
-        }
+
+      const response = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ estatus }),
+      });
+
+      const result = await response.json();
+      console.log("Resultados de la consulta total:", result);
+      setResumenRECG(result);
+
+      if (!result || result.length === 0) {
+        handleShowToast("No se encontraron resultados");
+      } else {
         handleShowToast("Consulta realizada correctamente");
-      } catch (error) {
-        console.error("Error enviando datos:", error);
-        handleShowToast("Error al consultar");
       }
+    } catch (error) {
+      console.error("Error enviando datos:", error);
+      handleShowToast("Error al consultar");
+    } finally {
+      setLoadingResumen(false);
     }
   };
 
@@ -233,8 +222,9 @@ export default function ModalRECG({
                       className="btn btn-success"
                       type="button"
                       onClick={() => generaResumen(selectedReporte)}
+                      disabled={loadingResumen}
                     >
-                      Generar Resumen
+                      {loadingResumen ? "Generando..." : "Generar Resumen"}
                     </button>
                   </div>
                 )}
