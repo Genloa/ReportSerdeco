@@ -9,6 +9,7 @@ function FormRECG({ onSubmit, defaultValues, handleClose }) {
   const [municipios, setMunicipios] = useState([]);
   const [interlocutores, setInterlocutores] = useState([]);
   const [estados, setEstados] = useState([]);
+  const [loading, setLoading] = useState(false);
 
   const {
     register,
@@ -100,10 +101,17 @@ function FormRECG({ onSubmit, defaultValues, handleClose }) {
       label: mun.municipio,
     }));
 
-  const onSubmitForm = (data) => {
-    console.log("Datos del formulario:", data);
+  const onSubmitForm = async (data) => {
+    setLoading(true); // desactiva el botón
 
-    onSubmit(data, reset);
+    try {
+      console.log("Datos del formulario:", data);
+      await onSubmit(data, reset); // espera que termine
+    } catch (error) {
+      console.error("Error al generar resumen:", error);
+    } finally {
+      setLoading(false); // reactiva el botón
+    }
   };
 
   return (
@@ -233,8 +241,8 @@ function FormRECG({ onSubmit, defaultValues, handleClose }) {
         >
           Cancelar
         </button>
-        <button type="submit" className="btn btn-success">
-          Generar
+        <button type="submit" className="btn btn-success" disabled={loading}>
+          {loading ? "Generando..." : "Generar"}
         </button>
       </div>
     </form>

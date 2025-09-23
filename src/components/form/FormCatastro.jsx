@@ -9,6 +9,7 @@ function FormCatastro({ onSubmit, defaultValues, handleClose }) {
   const [municipios, setMunicipios] = useState([]);
   const [interlocutores, setInterlocutores] = useState([]);
   const [estados, setEstados] = useState([]);
+  const [loading, setLoading] = useState(false);
 
   const {
     register,
@@ -108,17 +109,26 @@ function FormCatastro({ onSubmit, defaultValues, handleClose }) {
     return `form-control ${errors[fieldName] ? "is-invalid" : "is-valid"}`;
   };
 
-  const onSubmitForm = (data) => {
-    if (data.cedula.length > 0 && data.tipoCedula.length > 0) {
-      const { tipoCedula, cedula, ...rest } = data;
-      const dataConcatenada = {
-        ...rest,
-        cedula: `${tipoCedula || ""}-${cedula || ""}`,
-      };
+  const onSubmitForm = async (data) => {
+    setLoading(true); // desactiva el botón
 
-      onSubmit(dataConcatenada, reset);
-    } else {
-      onSubmit(data, reset);
+    try {
+      console.log("Datos del formulario:", data);
+      if (data.cedula.length > 0 && data.tipoCedula.length > 0) {
+        const { tipoCedula, cedula, ...rest } = data;
+        const dataConcatenada = {
+          ...rest,
+          cedula: `${tipoCedula || ""}-${cedula || ""}`,
+        };
+
+        await onSubmit(dataConcatenada, reset); // espera que termine
+      } else {
+        await onSubmit(data, reset);
+      }
+    } catch (error) {
+      console.error("Error al generar:", error);
+    } finally {
+      setLoading(false); // reactiva el botón
     }
   };
 
@@ -296,8 +306,8 @@ function FormCatastro({ onSubmit, defaultValues, handleClose }) {
         >
           Cancelar
         </button>
-        <button type="submit" className="btn btn-success">
-          Generar
+        <button type="submit" className="btn btn-success" disabled={loading}>
+          {loading ? "Generando..." : "Generar"}
         </button>
       </div>
     </form>
