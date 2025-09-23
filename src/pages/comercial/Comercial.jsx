@@ -88,12 +88,12 @@ export default function Comercial() {
           <label htmlFor="floatingInput">Buscar Reporte</label>
         </div>
         <div className="row row-cols-1 row-cols-md-3 g-4">
-          <div className="col">
+          {/*<div className="col">
             <Card
               modalS={() => setShowModalSigecom(true)}
               reporte={"SIGECOM"}
             />
-          </div>
+          </div>*/}
           <div className="col">
             <Card
               modalS={() => setShowModalCatastro(true)}

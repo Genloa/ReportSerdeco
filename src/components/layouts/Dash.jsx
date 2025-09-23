@@ -142,7 +142,7 @@ function Sidebar({ children }) {
               </li>
 
               <li className="nav-item">
-                <NavLink
+                {/*} <NavLink
                   to="/Recaudacion"
                   className={({ isActive }) =>
                     `nav-link  text-decoration-none ${
@@ -162,7 +162,7 @@ function Sidebar({ children }) {
                       Recaudacion
                     </span>
                   )}
-                </NavLink>
+                </NavLink>*/}
               </li>
             </ul>
           </div>
