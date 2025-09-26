@@ -78,15 +78,8 @@ export default function Comercial() {
         <h5 className="card-title fs-3">Comercial</h5>
       </div>
       <div className="container">
-        <div className="form-floating mb-3 mt-3">
-          <input
-            type="search"
-            className="form-control"
-            placeholder="Buscar"
-            aria-label="Buscar"
-          />
-          <label htmlFor="floatingInput">Buscar Reporte</label>
-        </div>
+        <div className="mb-3 mt-3" style={{ height: "58px" }}></div>
+
         <div className="row row-cols-1 row-cols-md-3 g-4">
           {/*<div className="col">
             <Card

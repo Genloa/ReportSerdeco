@@ -1,89 +1,34 @@
-//import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import PropTypes from "prop-types";
 import { useState } from "react";
-import { NavLink } from "react-router-dom";
+import { NavLink, useLocation } from "react-router-dom";
+import PropTypes from "prop-types";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import {
+  faHouse,
+  faIdCardClip,
+  faWallet,
+  faClipboardUser,
+} from "@fortawesome/free-solid-svg-icons";
 
 import "../../assets/css/dash.css";
 import serdecoIcon from "../../assets/img/logoserdeco.png";
-import expandImg from "./../../assets/img/circle-chevron-left-solid.png";
-import collapseImg from "./../../assets/img/circle-chevron-right-solid.png";
-import {
-  faHandHoldingDollar,
-  faHouse,
-  faIdCardClip,
-} from "@fortawesome/free-solid-svg-icons";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-function Dash({ children }) {
-  return (
-    <>
-      <Navbar />
-      <Sidebar>{children}</Sidebar>
-    </>
-  );
-}
-
-Dash.propTypes = {
-  children: PropTypes.node.isRequired,
-};
-
-function Navbar() {
-  return (
-    <>
-      <nav className="navbar navbar-expand-lg navbar-light bg-white m-2">
-        <div className="container-fluid">
-          <a className="navbar-brand" href="#">
-            <img
-              src={serdecoIcon}
-              alt="Logo"
-              height="90"
-              width="auto"
-              className="d-inline-block align-text-top "
-            />
-          </a>
-          <div className="d-flex flex-grow-1 justify-content-between align-items-center">
-            <form className="d-flex flex-grow-1 mx-4" role="search"></form>
-            <div className="dropdown ">
-              <button
-                className="btn btn-outline-body dropdown-toggle"
-                type="button"
-                id="dropdownMenuButton"
-                data-bs-toggle="dropdown"
-                aria-expanded="false"
-              >
-                admin
-              </button>
-              <ul
-                className="dropdown-menu dropdown-menu-end"
-                aria-labelledby="dropdownMenuButton"
-              >
-                <li>
-                  <a className="dropdown-item">Perfil</a>
-                </li>
-                <li>
-                  <a className="dropdown-item">Cerrar sesión</a>
-                </li>
-              </ul>
-            </div>
-          </div>
-        </div>
-      </nav>
-    </>
-  );
-}
-
-Navbar.propTypes = {
-  user: PropTypes.object,
-};
+import expandImg from "../../assets/img/circle-chevron-left-solid.png";
+import collapseImg from "../../assets/img/circle-chevron-right-solid.png";
 
 function Sidebar({ children }) {
   const [isCollapsed, setIsCollapsed] = useState(false);
+  const location = useLocation();
 
   const toggleSidebar = () => {
     setIsCollapsed(!isCollapsed);
   };
+
+  const isDeudaActive =
+    location.pathname === "/DeudaConsulta" ||
+    location.pathname === "/CedulaConsulta";
+
   return (
-    <div className="container-fluid ">
-      <div className="row flex-nowrap ">
+    <div className="container-fluid">
+      <div className="row flex-nowrap">
         <div
           className={`bg-success col-auto col-md-${
             isCollapsed ? "1" : "3"
@@ -103,70 +48,103 @@ function Sidebar({ children }) {
                 />
               </button>
             </div>
-            <ul className="nav nav-pills flex-column mt-5 ">
+
+            <ul className="nav nav-pills flex-column mt-5">
+              {/* Home */}
               <li className="nav-item">
                 <NavLink
                   to="/"
                   className={({ isActive }) =>
-                    `nav-link  text-decoration-none ${
-                      isActive
-                        ? "active  bg-warning text-success"
-                        : "text-white"
+                    `nav-link text-decoration-none ${
+                      isActive ? "active bg-warning text-success" : "text-white"
                     }`
                   }
                 >
-                  <FontAwesomeIcon icon={faHouse} className="fs-5" />
+                  <FontAwesomeIcon icon={faHouse} className="fs-5 me-2" />
                   {!isCollapsed && (
-                    <span className="fs-5 d-none ms-3 d-sm-inline">Home</span>
+                    <span className="fs-5 d-none d-sm-inline">Home</span>
                   )}
                 </NavLink>
               </li>
+
+              {/* Comercial */}
               <li className="nav-item">
                 <NavLink
                   to="/Comercial"
                   className={({ isActive }) =>
-                    `nav-link  text-decoration-none ${
-                      isActive
-                        ? "active  bg-warning text-success"
-                        : "text-white"
+                    `nav-link text-decoration-none ${
+                      isActive ? "active bg-warning text-success" : "text-white"
                     }`
                   }
                 >
-                  <FontAwesomeIcon icon={faIdCardClip} className="fs-5" />
+                  <FontAwesomeIcon icon={faIdCardClip} className="fs-5 me-2" />
                   {!isCollapsed && (
-                    <span className="fs-5 d-none ms-3 d-sm-inline">
-                      Comercial
-                    </span>
+                    <span className="fs-5 d-none d-sm-inline">Comercial</span>
                   )}
                 </NavLink>
               </li>
 
-              <li className="nav-item">
-                {/*} <NavLink
-                  to="/Recaudacion"
-                  className={({ isActive }) =>
-                    `nav-link  text-decoration-none ${
-                      isActive
-                        ? "active  bg-warning text-success"
-                        : "text-white"
-                    }`
-                  }
+              {/* Deuda (dropdown) */}
+              <li className="nav-item dropdown">
+                <div
+                  className={`nav-link dropdown-toggle text-decoration-none ${
+                    isDeudaActive
+                      ? "active bg-warning text-success"
+                      : "text-white"
+                  }`}
+                  role="button"
+                  data-bs-toggle="dropdown"
+                  aria-expanded="true"
                 >
-                  <FontAwesomeIcon
-                    icon={faHandHoldingDollar}
-                    className="fs-5"
-                  />
-
+                  <FontAwesomeIcon icon={faWallet} className="fs-5 me-2" />
                   {!isCollapsed && (
-                    <span className="fs-5 d-none ms-3 d-sm-inline">
-                      Recaudacion
+                    <span className="fs-5 d-none d-sm-inline">
+                      Consulta Deuda
                     </span>
                   )}
-                </NavLink>*/}
+                </div>
+                <ul
+                  className={`dropdown-menu bg-success border-0 ${
+                    isDeudaActive ? "show" : ""
+                  }`}
+                  aria-labelledby="deudaDropdown"
+                  data-bs-auto-close="false"
+                  style={{ textAlign: "center" }}
+                >
+                  <li>
+                    <NavLink
+                      to="/DeudaConsulta"
+                      className={({ isActive }) =>
+                        `dropdown-item text-decoration-none ${
+                          isActive
+                            ? "active bg-warning text-success"
+                            : "text-white"
+                        }`
+                      }
+                    >
+                      Cuenta Contrato
+                    </NavLink>
+                  </li>
+                  <li>
+                    <NavLink
+                      to="/CedulaConsulta"
+                      className={({ isActive }) =>
+                        `dropdown-item text-decoration-none ${
+                          isActive
+                            ? "active bg-warning text-success"
+                            : "text-white"
+                        }`
+                      }
+                    >
+                      Cédula ó RIF
+                    </NavLink>
+                  </li>
+                </ul>
               </li>
             </ul>
           </div>
         </div>
+
         <div
           className={`col p-3 ${
             isCollapsed ? "col-md-11 col-lg-11" : "col-md-9 col-lg-9"
@@ -183,4 +161,4 @@ Sidebar.propTypes = {
   children: PropTypes.node.isRequired,
 };
 
-export default Dash;
+export default Sidebar;

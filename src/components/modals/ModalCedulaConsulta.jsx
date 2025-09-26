@@ -1,0 +1,271 @@
+import React, { useState } from "react";
+
+export default function ConsultaCedula({ cedulaInicial }) {
+  const [cedula, setCedula] = useState(cedulaInicial || "");
+  const [cuentas, setCuentas] = useState([]);
+  const [error, setError] = useState("");
+  const [resultadoDeuda, setResultadoDeuda] = useState("");
+  const [errorDeuda, setErrorDeuda] = useState("");
+  const [cargando, setCargando] = useState(false);
+
+  const consultarCuentas = async () => {
+    setError("");
+    setCuentas([]);
+    setResultadoDeuda("");
+    setErrorDeuda("");
+    setCargando(true); // ← Activar estado de carga
+
+    if (!/^\d{6,10}$/.test(cedula)) {
+      setError("⚠️ Ingresa una cédula válida (6 a 10 dígitos).");
+      setCargando(false); // ← Detener carga si hay error
+      return;
+    }
+
+    try {
+      const res = await fetch(
+        "http://10.200.10.41:3001/api/postUsuarioCatastro",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ cedula }),
+        }
+      );
+
+      const datos = await res.json();
+
+      if (!Array.isArray(datos) || datos.length === 0) {
+        setError(`⚠️ No se encontraron cuentas para la cédula ${cedula}.`);
+        setCargando(false);
+        return;
+      }
+
+      const cuentasUnicas = [
+        ...new Set(datos.map((d) => d.cuentaContrato).filter(Boolean)),
+      ];
+
+      setCuentas(cuentasUnicas);
+    } catch (err) {
+      console.error("Error consultando cuentas:", err);
+      setError("❌ No se pudo realizar la consulta.");
+    } finally {
+      setCargando(false); // ← Detener carga al finalizar
+    }
+  };
+
+  const limpiarFormulario = () => {
+    setCedula("");
+    setCuentas([]);
+    setError("");
+    setResultadoDeuda("");
+    setErrorDeuda("");
+  };
+
+  const copiarCuenta = (cuenta) => {
+    navigator.clipboard.writeText(cuenta);
+    alert(`Cuenta ${cuenta} copiada al portapapeles`);
+  };
+
+  const consultarDeuda = async (cuentaContrato) => {
+    setResultadoDeuda("");
+    setErrorDeuda("");
+
+    if (!/^\d{12}$/.test(cuentaContrato)) {
+      setErrorDeuda("⚠️ El número ingresado no tiene 12 dígitos válidos.");
+      return;
+    }
+
+    const digitoVerificador = calcularDigitoVerificador(cuentaContrato);
+
+    try {
+      const res = await fetch(
+        `/corpoelec/CorpoelecRest/rest/OficinaService/SaldoDetalle/${cuentaContrato}`
+      );
+      const datos = await res.json();
+
+      const deudaAseo = Number(datos.deudaAseoTotal) || 0;
+      const deudaRelleno = Number(datos.deudaRellenoTotal) || 0;
+      const total = deudaAseo + deudaRelleno;
+
+      const formatoBsD = new Intl.NumberFormat("es-VE", {
+        style: "decimal",
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+        useGrouping: true,
+      });
+
+      const deudaAseoFmt = `${formatoBsD.format(datos.deudaAseoTotal)} Bs`;
+      const deudaRellenoFmt = `${formatoBsD.format(deudaRelleno)} Bs`;
+      const totalFmt = `${formatoBsD.format(total)} Bs`;
+
+      if (total === 0) {
+        setResultadoDeuda(
+          `✅ La cuenta contrato ${cuentaContrato} no presenta deudas.`
+        );
+      } else {
+        setResultadoDeuda(
+          <div
+            style={{
+              background: "#f0f6ff",
+              borderLeft: "4px solid #1c5e32",
+              borderRadius: "8px",
+              padding: "16px",
+              marginTop: "24px",
+            }}
+          >
+            <h4 style={{ color: "#1c5e32", marginBottom: "12px" }}>
+              <strong>
+                {cuentaContrato}.{digitoVerificador}
+              </strong>
+            </h4>
+
+            <div style={{ marginTop: "16px", marginBottom: "16px" }}>
+              {deudaAseo > 0 && (
+                <>
+                  <p
+                    style={{
+                      fontSize: "1.2em",
+                      color: "#d9534f",
+                      fontWeight: "bold",
+                    }}
+                  >
+                    Aseo Urbano: {deudaAseoFmt}
+                  </p>
+                </>
+              )}
+              {deudaRelleno > 0 && (
+                <>
+                  <p
+                    style={{
+                      fontSize: "1.2em",
+                      color: "#d9534f",
+                      fontWeight: "bold",
+                    }}
+                  >
+                    Relleno Sanitario: {deudaRellenoFmt}
+                  </p>
+                </>
+              )}
+            </div>
+
+            <p style={{ fontSize: "1.3em", fontWeight: "bold" }}>
+              Total: {totalFmt}
+            </p>
+            <p style={{ fontSize: "1em", marginTop: "8px" }}>
+              Correspondiente a la deuda hasta la fecha:{" "}
+              {new Date().toLocaleDateString("es-VE")}
+            </p>
+
+            <div style={{ textAlign: "center", marginTop: "20px" }}>
+              <a
+                href="https://ov-capital.corpoelec.gob.ve/index.php/Login/saldo"
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{
+                  display: "inline-block",
+                  background: "#1c5e32",
+                  color: "#fff",
+                  padding: "12px 32px",
+                  borderRadius: "6px",
+                  textDecoration: "none",
+                  fontSize: "1.1em",
+                  fontWeight: "bold",
+                }}
+              >
+                Oficina Virtual
+              </a>
+            </div>
+
+            <p style={{ fontSize: "0.95em", color: "#444", marginTop: "20px" }}>
+              Este mensaje ha sido generado automáticamente por los sistemas
+              institucionales de SERDECO y está destinado exclusivamente al
+              titular de la cuenta contrato.
+            </p>
+            <p style={{ fontSize: "0.9em", color: "#555" }}>
+              Si tiene alguna duda, puede escribirnos a{" "}
+              <strong>cobranza@serdeco.com.ve</strong>.
+            </p>
+          </div>
+        );
+      }
+    } catch (err) {
+      console.error("Error consultando deuda:", err);
+      setErrorDeuda("❌ No se pudo consultar la deuda.");
+    }
+  };
+
+  const calcularDigitoVerificador = (cuentaContrato) => {
+    const multiplicadores = [7, 6, 5, 4, 3, 2, 7, 6, 5, 4, 3, 2];
+    let suma = 0;
+    for (let i = 0; i < 12; i++) {
+      suma += parseInt(cuentaContrato[i], 10) * multiplicadores[i];
+    }
+    const residuo = suma % 11;
+    return residuo === 0 ? 1 : residuo === 1 ? 0 : 11 - residuo;
+  };
+
+  return (
+    <div>
+      <h3>
+        <strong>Consulta de Cuenta por Cédula</strong>
+      </h3>
+
+      <div className="mb-3">
+        <input
+          type="text"
+          value={cedula}
+          onChange={(e) => setCedula(e.target.value)}
+          placeholder="Ingresa solo n° cédula, sin identificación fiscal (V)-(E)-(J)-(G)"
+          className="form-control"
+        />
+      </div>
+
+      <div className="d-flex gap-2 mb-3">
+        <button
+          className="btn btn-primary"
+          onClick={consultarCuentas}
+          disabled={cargando}
+        >
+          {cargando ? "Consultando..." : "Consultar"}
+        </button>
+
+        <button className="btn btn-secondary" onClick={limpiarFormulario}>
+          Limpiar
+        </button>
+      </div>
+
+      {error && <p className="text-danger">{error}</p>}
+
+      {cuentas.length > 0 && (
+        <ul className="list-group">
+          {cuentas.map((cuenta) => (
+            <li
+              key={cuenta}
+              className="list-group-item d-flex justify-content-between align-items-center"
+            >
+              📌 {cuenta}
+              <div className="d-flex gap-2">
+                <button
+                  className="btn btn-sm btn-outline-success"
+                  onClick={() => copiarCuenta(cuenta)}
+                >
+                  Copiar
+                </button>
+                <button
+                  className="btn btn-sm btn-outline-primary"
+                  onClick={() => consultarDeuda(cuenta)}
+                >
+                  Ver Deuda
+                </button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {errorDeuda && <p className="text-danger mt-3">{errorDeuda}</p>}
+      {resultadoDeuda && (
+        <pre className="mt-3 bg-light p-3 rounded border">{resultadoDeuda}</pre>
+      )}
+    </div>
+  );
+}

@@ -5,6 +5,7 @@ import {
   faMoneyBillWheat,
   faPlugCircleCheck,
   faRightToBracket,
+  faWallet,
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
@@ -30,6 +31,9 @@ export default function Card({ modalS, reporte }) {
             )}
             {reporte === "ANTICIPOS" && (
               <FontAwesomeIcon icon={faMoneyBillWheat} className="fs-1" />
+            )}
+            {reporte === "DeudaConsulta" && (
+              <FontAwesomeIcon icon={faWallet} className="fs-1" />
             )}
           </div>
           <h5 className="card-title">{reporte}</h5>

@@ -5,6 +5,7 @@ import ReactPaginate from "react-paginate";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faDownload } from "@fortawesome/free-solid-svg-icons";
 import Table from "../Table";
+import { faArrowLeft } from "@fortawesome/free-solid-svg-icons";
 
 export default function ModalCatastro({
   show,
@@ -179,15 +180,27 @@ export default function ModalCatastro({
           <div className="modal-content">
             <div className="modal-header">
               <h5 className="modal-title" id="modalTitleId">
-                Reportes Catastro
+                {/*Reportes Catastro*/}
               </h5>
-              <button
-                type="button"
-                className="btn-close"
-                data-bs-dismiss="modal"
-                aria-label="Close"
-                onClick={handleClose}
-              ></button>
+              <div className="d-flex align-items-center">
+                <button
+                  type="button"
+                  className="btn"
+                  onClick={handleClose}
+                  aria-label="Cerrar"
+                  style={{
+                    backgroundColor: "#198754",
+                    color: "white",
+                    border: "none",
+                  }}
+                >
+                  <FontAwesomeIcon icon={faArrowLeft} /> Volver
+                </button>
+
+                <h5 className="modal-title ms-3 mb-0" id="modalTitleId">
+                  Reportes Catastro
+                </h5>
+              </div>
             </div>
             <div className="modal-body">
               <div className="col form-floating mb-3 mt-3">
