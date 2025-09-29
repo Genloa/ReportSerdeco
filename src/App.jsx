@@ -12,7 +12,6 @@ import Comercial from "./pages/comercial/Comercial.jsx";
 import Recaudacion from "./pages/recaudacion/Recaudacion.jsx";
 import DeudaConsulta from "./pages/deuda/deuda.jsx";
 import ConsultaCedula from "./pages/deuda/ConsultaCedula.jsx";
-import ExportLaGuaira from "./pages/deuda/ExportLaGuaira.jsx";
 
 function App() {
   return (
@@ -24,7 +23,6 @@ function App() {
         <Route path="/Recaudacion" element={<Recaudacion />} />
         <Route path="/DeudaConsulta" element={<DeudaConsulta />} />
         <Route path="/CedulaConsulta" element={<ConsultaCedula />} />
-        <Route path="/ExportLaGuaira" element={<ExportLaGuaira />} />
       </Routes>
     </>
   );

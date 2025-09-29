@@ -1,6 +1,8 @@
 import React, { useState } from "react";
 
+// Componente principal para consultar cuentas por cédula
 export default function ConsultaCedula({ cedulaInicial }) {
+  // Estados del formulario
   const [cedula, setCedula] = useState(cedulaInicial || "");
   const [cuentas, setCuentas] = useState([]);
   const [error, setError] = useState("");
@@ -8,18 +10,22 @@ export default function ConsultaCedula({ cedulaInicial }) {
   const [errorDeuda, setErrorDeuda] = useState("");
   const [cargando, setCargando] = useState(false);
 
+  // Consulta de cuentas asociadas a la cédula
   const consultarCuentas = async () => {
     setError("");
     setCuentas([]);
     setResultadoDeuda("");
     setErrorDeuda("");
-    setCargando(true); // ← Activar estado de carga
+    setCargando(true);
 
+    // Validación de cédula (6 a 10 dígitos)
     if (!/^\d{6,10}$/.test(cedula)) {
       setError("⚠️ Ingresa una cédula válida (6 a 10 dígitos).");
-      setCargando(false); // ← Detener carga si hay error
+      setCargando(false);
       return;
     }
+
+    console.time("consultaCuentas");
 
     try {
       const res = await fetch(
@@ -31,27 +37,28 @@ export default function ConsultaCedula({ cedulaInicial }) {
         }
       );
 
+      if (!res.ok) throw new Error("Error de red");
+
       const datos = await res.json();
 
       if (!Array.isArray(datos) || datos.length === 0) {
         setError(`⚠️ No se encontraron cuentas para la cédula ${cedula}.`);
-        setCargando(false);
-        return;
+      } else {
+        const cuentasUnicas = [
+          ...new Set(datos.map((d) => d.cuentaContrato).filter(Boolean)),
+        ];
+        setCuentas(cuentasUnicas);
       }
-
-      const cuentasUnicas = [
-        ...new Set(datos.map((d) => d.cuentaContrato).filter(Boolean)),
-      ];
-
-      setCuentas(cuentasUnicas);
     } catch (err) {
       console.error("Error consultando cuentas:", err);
-      setError("❌ No se pudo realizar la consulta.");
+      setError("❌ No se pudo realizar la consulta. Verifica tu conexión.");
     } finally {
-      setCargando(false); // ← Detener carga al finalizar
+      console.timeEnd("consultaCuentas");
+      setCargando(false);
     }
   };
 
+  // Limpia todos los estados del formulario
   const limpiarFormulario = () => {
     setCedula("");
     setCuentas([]);
@@ -60,11 +67,13 @@ export default function ConsultaCedula({ cedulaInicial }) {
     setErrorDeuda("");
   };
 
+  // Copia una cuenta al portapapeles
   const copiarCuenta = (cuenta) => {
     navigator.clipboard.writeText(cuenta);
     alert(`Cuenta ${cuenta} copiada al portapapeles`);
   };
 
+  // Consulta la deuda asociada a una cuenta contrato
   const consultarDeuda = async (cuentaContrato) => {
     setResultadoDeuda("");
     setErrorDeuda("");
@@ -93,7 +102,7 @@ export default function ConsultaCedula({ cedulaInicial }) {
         useGrouping: true,
       });
 
-      const deudaAseoFmt = `${formatoBsD.format(datos.deudaAseoTotal)} Bs`;
+      const deudaAseoFmt = `${formatoBsD.format(deudaAseo)} Bs`;
       const deudaRellenoFmt = `${formatoBsD.format(deudaRelleno)} Bs`;
       const totalFmt = `${formatoBsD.format(total)} Bs`;
 
@@ -120,30 +129,26 @@ export default function ConsultaCedula({ cedulaInicial }) {
 
             <div style={{ marginTop: "16px", marginBottom: "16px" }}>
               {deudaAseo > 0 && (
-                <>
-                  <p
-                    style={{
-                      fontSize: "1.2em",
-                      color: "#d9534f",
-                      fontWeight: "bold",
-                    }}
-                  >
-                    Aseo Urbano: {deudaAseoFmt}
-                  </p>
-                </>
+                <p
+                  style={{
+                    fontSize: "1.2em",
+                    color: "#d9534f",
+                    fontWeight: "bold",
+                  }}
+                >
+                  Aseo Urbano: {deudaAseoFmt}
+                </p>
               )}
               {deudaRelleno > 0 && (
-                <>
-                  <p
-                    style={{
-                      fontSize: "1.2em",
-                      color: "#d9534f",
-                      fontWeight: "bold",
-                    }}
-                  >
-                    Relleno Sanitario: {deudaRellenoFmt}
-                  </p>
-                </>
+                <p
+                  style={{
+                    fontSize: "1.2em",
+                    color: "#d9534f",
+                    fontWeight: "bold",
+                  }}
+                >
+                  Relleno Sanitario: {deudaRellenoFmt}
+                </p>
               )}
             </div>
 
@@ -193,6 +198,7 @@ export default function ConsultaCedula({ cedulaInicial }) {
     }
   };
 
+  // Algoritmo para calcular dígito verificador
   const calcularDigitoVerificador = (cuentaContrato) => {
     const multiplicadores = [7, 6, 5, 4, 3, 2, 7, 6, 5, 4, 3, 2];
     let suma = 0;
@@ -203,12 +209,14 @@ export default function ConsultaCedula({ cedulaInicial }) {
     return residuo === 0 ? 1 : residuo === 1 ? 0 : 11 - residuo;
   };
 
+  // Renderizado del componente
   return (
     <div>
       <h3>
         <strong>Consulta de Cuenta por Cédula</strong>
       </h3>
 
+      {/* Input para ingresar cédula */}
       <div className="mb-3">
         <input
           type="text"
@@ -219,6 +227,7 @@ export default function ConsultaCedula({ cedulaInicial }) {
         />
       </div>
 
+      {/* Botones de acción */}
       <div className="d-flex gap-2 mb-3">
         <button
           className="btn btn-primary"
@@ -227,14 +236,23 @@ export default function ConsultaCedula({ cedulaInicial }) {
         >
           {cargando ? "Consultando..." : "Consultar"}
         </button>
-
         <button className="btn btn-secondary" onClick={limpiarFormulario}>
           Limpiar
         </button>
       </div>
 
+      {/* Spinner de carga */}
+      {cargando && (
+        <div className="text-center my-3">
+          <div className="spinner-border text-primary" role="status" />
+          <p className="mt-2">Consultando cédula, por favor espera...</p>
+        </div>
+      )}
+
+      {/* Mensaje de error si falla la consulta */}
       {error && <p className="text-danger">{error}</p>}
 
+      {/* Lista de cuentas encontradas */}
       {cuentas.length > 0 && (
         <ul className="list-group">
           {cuentas.map((cuenta) => (
@@ -242,7 +260,9 @@ export default function ConsultaCedula({ cedulaInicial }) {
               key={cuenta}
               className="list-group-item d-flex justify-content-between align-items-center"
             >
+              {/* Muestra la cuenta contrato */}
               📌 {cuenta}
+              {/* Botones para copiar y consultar deuda */}
               <div className="d-flex gap-2">
                 <button
                   className="btn btn-sm btn-outline-success"
@@ -262,10 +282,11 @@ export default function ConsultaCedula({ cedulaInicial }) {
         </ul>
       )}
 
+      {/* Error al consultar deuda */}
       {errorDeuda && <p className="text-danger mt-3">{errorDeuda}</p>}
-      {resultadoDeuda && (
-        <pre className="mt-3 bg-light p-3 rounded border">{resultadoDeuda}</pre>
-      )}
+
+      {/* Resultado de la deuda (HTML o texto) */}
+      {resultadoDeuda && <div className="mt-3">{resultadoDeuda}</div>}
     </div>
   );
 }

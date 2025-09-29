@@ -1,42 +1,47 @@
-import PropTypes from "prop-types";
-import { useEffect, useState } from "react";
-import { Controller, useForm } from "react-hook-form";
-import Select from "react-select";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { catastroSchema } from "../../validations/catastroSchema";
+// Importación de librerías necesarias
+import PropTypes from "prop-types"; // Validación de tipos de props
+import { useEffect, useState } from "react"; // Hooks de estado y ciclo de vida
+import { Controller, useForm } from "react-hook-form"; // Manejo de formularios
+import Select from "react-select"; // Componente de select personalizado
+import { zodResolver } from "@hookform/resolvers/zod"; // Integración de Zod con react-hook-form
+import { catastroSchema } from "../../validations/catastroSchema"; // Esquema de validación del formulario
 
 function FormCatastro({ onSubmit, defaultValues, handleClose }) {
+  // Estados locales para almacenar datos dinámicos
   const [municipios, setMunicipios] = useState([]);
   const [interlocutores, setInterlocutores] = useState([]);
   const [estados, setEstados] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(false); // Estado para controlar el botón de envío
 
+  // Inicialización del formulario con react-hook-form
   const {
-    register,
-    handleSubmit,
-    control,
-    setValue,
-    formState: { errors, dirtyFields },
-    reset,
+    register, // Para inputs simples
+    handleSubmit, // Función para manejar el envío
+    control, // Controlador para inputs personalizados (Select)
+    setValue, // Permite modificar valores del formulario
+    formState: { errors, dirtyFields }, // Errores y campos modificados
+    reset, // Reinicia el formulario
   } = useForm({
-    mode: "onChange",
-    defaultValues,
-    resolver: zodResolver(catastroSchema),
+    mode: "onChange", // Valida en cada cambio
+    defaultValues, // Valores iniciales
+    resolver: zodResolver(catastroSchema), // Validación con Zod
   });
 
+  // Efecto que se ejecuta al montar el componente o cambiar defaultValues
   useEffect(() => {
-    reset(defaultValues);
-    fetchData();
+    reset(defaultValues); // Reinicia el formulario con nuevos valores
+    fetchData(); // Carga datos desde el backend
   }, [defaultValues, reset]);
 
-  const enpoint = "http://10.200.10.41:3001/api";
+  const enpoint = "http://10.200.10.41:3001/api"; // URL base del backend
 
+  // Función para obtener datos desde el backend
   const fetchData = async () => {
     try {
       const response = await fetch(`${enpoint}/operadoras`);
       const data = await response.json();
 
-      // Estados únicos
+      // Filtra estados únicos
       const estadosUnicos = [];
       const seenEstados = new Set();
       data.forEach((item) => {
@@ -47,7 +52,7 @@ function FormCatastro({ onSubmit, defaultValues, handleClose }) {
       });
       setEstados(estadosUnicos);
 
-      // Interlocutores únicos
+      // Filtra interlocutores únicos
       const interlocutoresUnicos = [];
       const seenInter = new Set();
       data.forEach((item) => {
@@ -61,7 +66,7 @@ function FormCatastro({ onSubmit, defaultValues, handleClose }) {
       });
       setInterlocutores(interlocutoresUnicos);
 
-      // Municipios únicos
+      // Filtra municipios únicos por estado
       const municipiosUnicos = [];
       const seenMunicipios = new Set();
       data.forEach((item) => {
@@ -83,9 +88,11 @@ function FormCatastro({ onSubmit, defaultValues, handleClose }) {
     }
   };
 
-  // Opciones para selects
+  // Opciones para los selects
   const estadoOptions = estados;
   const interlocutorOptions = interlocutores;
+
+  // Filtra municipios según el estado seleccionado
   const municipioOptions = municipios
     .filter(
       (mun) =>
@@ -102,6 +109,7 @@ function FormCatastro({ onSubmit, defaultValues, handleClose }) {
       label: mun.municipio,
     }));
 
+  // Devuelve clases CSS según si el campo fue modificado y tiene errores
   const getInputClassName = (fieldName) => {
     if (!dirtyFields[fieldName]) {
       return "form-control";
@@ -109,11 +117,14 @@ function FormCatastro({ onSubmit, defaultValues, handleClose }) {
     return `form-control ${errors[fieldName] ? "is-invalid" : "is-valid"}`;
   };
 
+  // Función que maneja el envío del formulario
   const onSubmitForm = async (data) => {
-    setLoading(true); // desactiva el botón
+    setLoading(true); // Desactiva el botón
 
     try {
       console.log("Datos del formulario:", data);
+
+      // Si hay tipo y número de cédula, los concatena
       if (data.cedula.length > 0 && data.tipoCedula.length > 0) {
         const { tipoCedula, cedula, ...rest } = data;
         const dataConcatenada = {
@@ -121,17 +132,18 @@ function FormCatastro({ onSubmit, defaultValues, handleClose }) {
           cedula: `${tipoCedula || ""}-${cedula || ""}`,
         };
 
-        await onSubmit(dataConcatenada, reset); // espera que termine
+        await onSubmit(dataConcatenada, reset); // Envía los datos
       } else {
         await onSubmit(data, reset);
       }
     } catch (error) {
       console.error("Error al generar:", error);
     } finally {
-      setLoading(false); // reactiva el botón
+      setLoading(false); // Reactiva el botón
     }
   };
 
+  // Renderizado del formulario
   return (
     <form className="row g-3" onSubmit={handleSubmit(onSubmitForm)}>
       <div className="row g-3">
