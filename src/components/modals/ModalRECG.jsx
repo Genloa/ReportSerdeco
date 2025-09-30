@@ -203,7 +203,7 @@ export default function ModalRECG({
                 </button>
 
                 <h5 className="modal-title ms-3 mb-0" id="modalTitleId">
-                  Reportes Deuda
+                  Reportes RECG
                 </h5>
               </div>
             </div>
