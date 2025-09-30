@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { BASE_API_URL } from "../core/constants";
 
 // Componente principal para consultar cuentas por cédula
 export default function ConsultaCedula({ cedulaInicial }) {
@@ -28,14 +29,11 @@ export default function ConsultaCedula({ cedulaInicial }) {
     console.time("consultaCuentas");
 
     try {
-      const res = await fetch(
-        "http://10.200.10.41:3001/api/postUsuarioCatastro",
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ cedula }),
-        }
-      );
+      const res = await fetch(`${BASE_API_URL}/getUsuarioCatastro`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ cedula }),
+      });
 
       if (!res.ok) throw new Error("Error de red");
 
